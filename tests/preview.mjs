@@ -2,6 +2,8 @@ import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { once } from 'node:events'
+import { importFixture } from './fixture.mjs'
+import { walkthrough } from './onboarding.mjs'
 process.env.MAS_DATA_DIR = 'test-output/preview-' + Date.now()
 const { makeServer } = await import('../server.mjs')
 mkdirSync('test-output', { recursive: true })
@@ -15,6 +17,12 @@ try {
     if (msg.type() === 'error') console.error(msg.text())
   })
   await page.goto('http://127.0.0.1:' + server.address().port)
+  await page.setViewportSize({ width: 320, height: 650 })
+  await page.locator('.welcome').waitFor()
+  await page.screenshot({ path: 'test-output/welcome-narrow.png' })
+  await walkthrough(page, { capture: 'narrow' })
+  await page.reload()
+  await importFixture(page)
   await page.waitForSelector('.paper', { timeout: 5000 })
   await page.evaluate(async () => {
     await document.fonts.ready

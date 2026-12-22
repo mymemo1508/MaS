@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { walkthrough, createFirstBoard } from './onboarding.mjs'
+import { exampleBoard } from './fixture.mjs'
 
 // Use an empty browser profile for each visitor, even when checking the public deployment.
 const live = process.argv.includes('--live')
@@ -32,12 +34,16 @@ try {
       }
     })
     await page.goto(url)
-    await page.locator('.paper').first().waitFor()
+    await page.locator('.welcome').waitFor()
+    assert.equal(await page.locator('.column,.paper').count(), 0)
+    assert.equal(await page.evaluate(() => localStorage.getItem('mas-boards-v1')), null)
     return page
   }
   const page = await visit()
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   const title = 'Pages 브라우저 저장 확인'
+  await walkthrough(page)
+  await createFirstBoard(page)
   await click('새 노트')
   await page.getByPlaceholder('해야 할 일을 적어 보세요').fill(title)
   await click('저장')
@@ -47,9 +53,39 @@ try {
   await page.locator('table').getByText(title, { exact: true }).first().waitFor()
   await click('ChatGPT Dot 연동')
   await page.getByText('브라우저 저장 모드입니다.').waitFor()
+  await click('닫기')
+  await click('보드')
+  await click('내 공간 설정')
+  await walkthrough(page)
+  await click('내 보드로 돌아가기')
+  await page.getByRole('button', { name: title, exact: true }).waitFor()
 
   const other = await visit()
   assert.equal(await other.getByText(title, { exact: true }).count(), 0)
+  await other.setViewportSize({ width: 375, height: 812 })
+  await walkthrough(other, { stopEarly: true })
+  await other.reload()
+  await other.locator('.welcome').waitFor()
+  const untouched = { boards: [exampleBoard()], revision: 1, project: '' }
+  const seed = async (snapshot) => {
+    await other.evaluate(
+      (data) => localStorage.setItem('mas-boards-v1', JSON.stringify(data)),
+      snapshot,
+    )
+    await other.reload()
+  }
+  await seed(untouched)
+  await other.locator('.welcome').waitFor()
+  assert.deepEqual(
+    await other.evaluate(() => JSON.parse(localStorage.getItem('mas-boards-v1'))),
+    untouched,
+  )
+  await seed({ ...untouched, boards: [{ ...untouched.boards[0], imported: true }] })
+  await other.locator('.paper').first().waitFor()
+  untouched.boards[0].notes[0].sample = false
+  await seed(untouched)
+  await other.locator('.paper').first().waitFor()
+  assert.equal(await other.locator('.paper').count(), 12)
   assert.deepEqual(failures, [])
   console.log('OK Pages assets, browser persistence, visitor isolation and no API calls', url)
 } finally {

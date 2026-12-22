@@ -4,6 +4,8 @@ import { once } from 'node:events'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import { iso, shift } from '../shared.mjs'
+import { importFixture } from './fixture.mjs'
+import { walkthrough, createFirstBoard } from './onboarding.mjs'
 mkdirSync('test-output', { recursive: true })
 process.env.MAS_DATA_DIR = mkdtempSync('test-output/session-')
 const { makeServer, readStore } = await import('../server.mjs')
@@ -47,7 +49,14 @@ try {
       }
     }
   })
-  await save(() => page.goto(url))
+  await page.goto(url)
+  await page.locator('.welcome').waitFor()
+  await shot('welcome')
+  assert.deepEqual(readStore(), { revision: 0, boards: null })
+  await walkthrough(page, { capture: 'desktop' })
+  assert.equal(prompt().initialized, false)
+  await page.reload()
+  await save(() => importFixture(page))
   await page.waitForSelector('.paper')
   assert.equal(await loc('.paper').count(), 12)
   assert.equal(prompt().tasks.length, 0)
@@ -196,6 +205,8 @@ try {
   await click('보드 선택')
   await click('새 보드')
   await field('이름').fill('개인')
+  await click('다음')
+  await field('이름').fill('할 일')
   await save()
   await click('카테고리 추가')
   await field('이름').fill('식단')
@@ -236,7 +247,7 @@ try {
   assert.equal((await fetch(url + '/.data/boards.json')).status, 404)
   await page.route('**/api/boards', (route) => route.fulfill({ status: 404 }))
   await page.reload()
-  await page.waitForSelector('.paper')
+  await createFirstBoard(page)
   await click('새 노트')
   await title('브라우저 전용 테스트')
   await click('저장')
@@ -253,6 +264,11 @@ try {
   })
   await mobile.route('**/api/boards', (route) => route.fulfill({ status: 404 }))
   await mobile.goto(url)
+  await mobile.locator('.welcome').waitFor()
+  await mobile.screenshot({ path: 'test-output/welcome-mobile.png' })
+  await walkthrough(mobile, { capture: 'mobile' })
+  await mobile.reload()
+  await importFixture(mobile)
   const heading = mobile.locator('.board .col-head').first()
   const box = await heading.boundingBox()
   const touch = await mobile.context().newCDPSession(mobile)
