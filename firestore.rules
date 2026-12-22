@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/boards/{boardId} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+      function validBoard() {
+        let board = request.resource.data;
+        return board.keys().hasOnly(['payload', 'version', 'position'])
+          && boardId.matches('[a-zA-Z0-9_-]{1,100}')
+          && board.payload is string && board.payload.size() > 0
+          && board.version is int && board.position is int && board.position >= 0;
+      }
+      allow read, delete: if owner();
+      allow create: if owner() && validBoard() && request.resource.data.version == 1;
+      allow update: if owner() && validBoard()
+        && request.resource.data.version == resource.data.version + 1;
+    }
+  }
+}

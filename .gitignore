@@ -2,6 +2,8 @@ node_modules/
 dist/
 dist-pages/
 .data/
+.firebase/
+dist-emulator/
 MaS-backup*.json
 .env
 .env.*
