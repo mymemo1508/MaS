@@ -5,39 +5,7 @@ import { Art } from './Art'
 import { Modal } from './ui'
 import type { Board, Column, Note } from './model'
 
-const dateHint = '----년 --월 --일'
-
-function DateField({
-  label,
-  value,
-  change,
-}: {
-  label: string
-  value: string
-  change: (value: string) => void
-}) {
-  return (
-    <label>
-      {label}
-      <span className="date-field">
-        <input
-          type="date"
-          min="1900-01-01"
-          max="2199-12-31"
-          aria-label={label}
-          placeholder={dateHint}
-          value={value}
-          onChange={(e) => change(e.target.value)}
-        />
-        {!value && (
-          <span className="date-hint" aria-hidden="true">
-            {dateHint}
-          </span>
-        )}
-      </span>
-    </label>
-  )
-}
+import { DateField } from './DateField'
 
 export function Editor({
   note,

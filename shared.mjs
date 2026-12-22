@@ -18,12 +18,12 @@ export function ratio(note) {
 
 const str = (value, max = 100) => typeof value === 'string' && value.length <= max
 const name = (value) => str(value) && !!value.trim()
-const date = (value) =>
-  value === '' ||
-  (str(value, 10) &&
-    /^(19|20|21)\d\d-\d\d-\d\d$/.test(value) &&
-    Number.isFinite(Date.parse(value)) &&
-    shift(value, 0) === value)
+export const isCalendarDate = (value) =>
+  str(value, 10) &&
+  /^(19|20|21)\d\d-\d\d-\d\d$/.test(value) &&
+  Number.isFinite(Date.parse(value)) &&
+  shift(value, 0) === value
+const date = (value) => value === '' || isCalendarDate(value)
 const int = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 99999
 const unique = (rows) =>
   Array.isArray(rows) &&

@@ -1004,34 +1004,45 @@ select {
   min-width: 0;
   font-weight: 460;
 }
+.fields .date-control {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  align-self: start;
+}
 .date-field {
   position: relative;
-  display: grid;
-  align-items: center;
   min-width: 0;
 }
-.date-field input[type='date'] {
+.date-field input[type='text'] {
   font-size: 13px;
   min-height: 43px;
+  padding: 10px 32px 10px 10px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
-/* Native dates ignore placeholder. Keep the calendar button and segmented input operable. */
-.date-hint {
-  position: absolute;
-  left: 11px;
+.date-field input::placeholder {
   color: #637d93;
-  font-size: 13px;
-  font-weight: 460;
-  pointer-events: none;
-  white-space: nowrap;
+  opacity: 1;
 }
-.date-field:focus-within .date-hint {
-  display: none;
-}
-.date-field:has(.date-hint) input:not(:focus) {
-  color: transparent;
-}
-.date-field:has(.date-hint) input:not(:focus)::-webkit-datetime-edit {
+.date-field input[type='date'] {
+  position: absolute;
+  inset: 0;
   opacity: 0;
+  pointer-events: none;
+  padding: 0;
+}
+.date-field .icon {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  color: #426784;
+}
+.date-field input[aria-invalid='true'] {
+  border-color: #d96750;
 }
 input[type='checkbox'] {
   accent-color: #087ad0;
@@ -1612,8 +1623,14 @@ th .inline span {
   .fields {
     gap: 7px;
   }
-  .date-field input[type='date'] {
-    padding-inline: 7px;
+  .date-field input[type='text'] {
+    font-size: 12px;
+    padding-left: 6px;
+    padding-right: 27px;
+  }
+  .date-field .icon {
+    width: 24px;
+    right: 2px;
   }
   .fields label {
     font-size: 13px;
