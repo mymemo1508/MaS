@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { initial, type Board } from './model'
+import type { Board } from './model'
 import { validBoards } from '../shared.mjs'
 
 const localKey = 'mas-boards-v1'
@@ -7,6 +7,20 @@ const endpoint = './api/boards'
 type Snapshot = { boards: Board[] | null; revision: number; project: string }
 const readLocal = (): Snapshot =>
   JSON.parse(localStorage.getItem(localKey) || '{"revision":0,"project":"","boards":null}')
+
+// Previously the first visit wrote a sample board as revision 1. Never discard edits
+// or hide mixed workspaces. Opening the welcome screen must not trigger a write.
+function isOriginalDemo({ boards, revision }: Snapshot) {
+  if (revision !== 1 || boards?.length !== 1) return false
+  const [board] = boards
+  return (
+    !board.imported &&
+    board.title === '취업 준비' &&
+    board.columns.map((c) => c.title).join('|') === '자격증|학점은행제|NCS · 전공필기|코딩테스트' &&
+    board.notes.length === 16 &&
+    board.notes.every((note) => note.sample && !note.notify)
+  )
+}
 async function open(): Promise<Snapshot> {
   // A Pages deployment has no local server. Skip the API probe entirely.
   if (import.meta.env.MODE === 'pages') return readLocal()
@@ -66,11 +80,8 @@ export function useBoards() {
       .then((s) => {
         if (s.boards && !validBoards(s.boards)) throw Error()
         state.current = s
-        if (!s.boards) update([initial()])
-        else {
-          set(s.boards)
-          setStatus('saved')
-        }
+        set(isOriginalDemo(s) ? [] : (s.boards ?? []))
+        setStatus('saved')
       })
       .catch(() => setStatus('failed'))
     const warn = (e: BeforeUnloadEvent) => {

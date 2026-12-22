@@ -7,7 +7,34 @@ import {
   type CSSProperties,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { X, Columns3, CalendarDays, CircleCheckBig } from 'lucide-react'
+const tabs = ['보드', '연간 일정', '완료함']
+export function ViewTabs({
+  tab,
+  change,
+  target,
+}: {
+  tab: number
+  change: (index: number) => void
+  target?: number
+}) {
+  return (
+    <nav data-tab={tab}>
+      {[Columns3, CalendarDays, CircleCheckBig].map((Icon, i) => (
+        <button
+          key={i}
+          onClick={() => change(i)}
+          disabled={target !== undefined && i !== target}
+          className={i === target ? 'guide-focus' : undefined}
+          aria-current={i === tab ? 'page' : undefined}
+        >
+          <Icon size={18} strokeWidth={i === tab ? 2.4 : 2} />
+          {tabs[i]}
+        </button>
+      ))}
+    </nav>
+  )
+}
 export function Modal({
   title,
   close,

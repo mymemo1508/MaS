@@ -1,0 +1,248 @@
+/* Onboarding shares the board's sky, glass and glossy controls. */
+.welcome,
+.practice-start {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 28px 16px 8dvh;
+}
+.welcome-panel {
+  width: min(552px, 100%);
+  min-width: 0;
+  text-align: center;
+  background: linear-gradient(170deg, #f2fcfff2, #dcf4ffdf 55%, #f8fdfff2);
+  backdrop-filter: blur(18px);
+  border: 1px solid white;
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 0 3px #ffffff75,
+    0 0 0 5px #d8f6ff52,
+    0 22px 64px #00417b42;
+  padding: 30px clamp(16px, 5vw, 40px) 23px;
+  color: #315b7e;
+  word-break: keep-all;
+}
+.welcome .brand {
+  justify-content: center;
+  justify-self: auto;
+}
+.welcome-orbit {
+  display: block;
+  width: min(100%, 440px);
+  margin: 1px auto 5px;
+  filter: drop-shadow(0 6px 9px #0089da33);
+}
+.welcome h1 {
+  font-size: clamp(21px, 4.5vw, 31px);
+  color: var(--ink);
+  line-height: 1.3;
+  letter-spacing: -0.045em;
+  margin-bottom: 13px;
+  text-shadow: 0 1px white;
+}
+.welcome p {
+  font-size: 15px;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+.welcome-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px auto 14px;
+}
+.welcome-actions .btn {
+  min-width: 165px;
+  height: 46px;
+  font-size: 15px;
+}
+.welcome-import {
+  padding: 5px 12px;
+  font-size: 14px;
+  color: #195582;
+}
+.welcome-import:hover,
+.exit-practice:hover {
+  text-decoration: underline;
+}
+.welcome-storage {
+  text-wrap: balance;
+  border-top: 1px solid #b8d8ec;
+  margin-top: 17px;
+  padding-top: 16px;
+  font-size: 13px;
+  color: #466781;
+}
+.practice-start img {
+  width: min(92%, 620px);
+}
+.practice .brand {
+  justify-content: start;
+}
+.exit-practice {
+  justify-self: end;
+  font-size: 14px;
+}
+.lesson,
+.practice-tip {
+  word-break: keep-all;
+  background: linear-gradient(170deg, #f9feff, #e3f4fff2);
+  box-shadow: var(--shadow);
+  border: 1px solid #fff;
+  border-radius: 17px;
+}
+.lesson {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 23px auto 0;
+  padding: 16px 24px;
+  backdrop-filter: blur(14px);
+}
+.lesson h2 {
+  font-size: 18px;
+}
+.lesson p,
+.sheet .practice-tip p {
+  color: #365b77;
+  line-height: 1.5;
+  margin-top: 3px;
+  font-size: 14px;
+}
+.lesson-count,
+.practice-tip strong {
+  color: #0564aa;
+  font-size: 14px;
+  font-weight: 730;
+}
+.lesson-count {
+  white-space: nowrap;
+}
+.lesson-count .meter {
+  height: 7px;
+  width: 91px;
+  margin-top: 6px;
+}
+.practice-tip {
+  padding: 12px 15px;
+  border: 1px solid #c0e1f4;
+  border-radius: 12px;
+  box-shadow: inset 0 1px white;
+}
+.practice-tip button {
+  color: #075e9c;
+  background: #ffffffdc;
+  border: 1px solid #a0d1f3;
+  border-radius: 15px;
+  padding: 4px 10px;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.practice-tip button:hover {
+  background: #e0f7ff;
+}
+.practice .guide-focus,
+.practice[data-lesson='check'] .complete {
+  outline: 3px solid #ffb833;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 7px #fffb,
+    0 1px 18px 6px #ffa31662;
+}
+.practice nav .guide-focus {
+  background: #fffde8;
+  color: #154269;
+  z-index: 1;
+}
+.practice nav [aria-current] {
+  opacity: 1;
+}
+.practice .paper-title {
+  cursor: default;
+}
+.practice .complete {
+  width: 25px;
+  height: 25px;
+}
+.practice .calendar-scroll {
+  max-height: 34dvh;
+  min-height: 140px;
+  overflow: auto;
+}
+.practice thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #eaf6ff;
+}
+.practice .year :is(.event, .list-row):disabled {
+  opacity: 1;
+}
+.practice .event {
+  outline: 2px solid #ffaa11;
+}
+.practice .top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.practice .complete {
+  scroll-margin-block: 145px 28px;
+}
+@media (max-width: 860px) {
+  .lesson {
+    flex-wrap: wrap;
+    gap: 9px 18px;
+    padding: 13px 16px;
+    margin-top: 16px;
+  }
+  .lesson-count {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lesson-count .meter {
+    margin-top: 0;
+  }
+  .lesson h2 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .practice:not([data-lesson='note']) .hero {
+    grid-template-rows: 90px;
+    margin-bottom: 2px;
+  }
+  .lesson {
+    width: 100%;
+    display: grid;
+  }
+  .practice .tools .btn {
+    margin-inline: 5px;
+  }
+  .lesson p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 490px) {
+  .welcome-panel {
+    padding-block: 25px 17px;
+    border-radius: 22px;
+  }
+  .welcome p {
+    font-size: 14px;
+  }
+  .welcome-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin: 22px auto 11px;
+    width: min(100%, 278px);
+  }
+  .welcome-storage {
+    margin-top: 12px;
+    padding-top: 12px;
+    font-size: 12px;
+  }
+}

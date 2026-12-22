@@ -7,18 +7,37 @@ import type { Board, Column, Note } from './model'
 
 import { DateField } from './DateField'
 
+type Tip = {
+  step: number
+  text: string
+  example: string
+}
+function PracticeTip({ tip, fill }: { tip: Tip; fill: (text: string) => void }) {
+  return (
+    <div className="practice-tip">
+      <strong>튜토리얼 {tip.step} / 7</strong>
+      <p>{tip.text}</p>
+      <button type="button" onClick={() => fill(tip.example)}>
+        <Plus size={15} /> ‘{tip.example}’ 입력
+      </button>
+    </div>
+  )
+}
+
 export function Editor({
   note,
   board,
   save,
   close,
   remove,
+  practice = false,
 }: {
   note: Note
   board: Board
   save: (n: Note) => void
   close: () => void
-  remove: () => void
+  remove?: () => void
+  practice?: boolean
 }) {
   const [n, set] = useState(note)
   const [mode, select] = useState(n.total ? '수량' : n.steps.length ? '체크리스트' : '없음')
@@ -29,11 +48,13 @@ export function Editor({
   const addStep = () => patch({ steps: [...n.steps, { text: '', checked: false }] })
   const labels = ['없음', '연필', '책', '노트북', '과녁', '화성', '커피']
   const invalid = !!n.start && !!n.due && n.start > n.due
+  const missingDate = practice && !n.start && !n.due
   return (
     <Modal wide title={exists ? '노트 편집' : '새 노트'} close={close}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
+          if (!n.title.trim() || invalid || missingDate) return
           const steps =
             mode === '체크리스트'
               ? n.steps.map((s) => ({ ...s, text: s.text.trim() })).filter((s) => s.text)
@@ -50,6 +71,16 @@ export function Editor({
           })
         }}
       >
+        {practice && (
+          <PracticeTip
+            tip={{
+              step: 3,
+              text: '제목을 적고 저장하세요. 시작일은 오늘로 채워져 있어요. 날짜가 있는 노트는 연간 일정에도 보여요.',
+              example: '필기시험 접수',
+            }}
+            fill={(title) => patch({ title })}
+          />
+        )}
         {n.sample && (
           <small className="notice">예시 노트입니다. 저장하면 내 노트로 전환됩니다.</small>
         )}
@@ -99,6 +130,9 @@ export function Editor({
           <DateField label="마감일" value={n.due} change={(due) => patch({ due })} />
         </div>
         {invalid && <small className="danger-text">마감일이 시작일보다 앞섭니다.</small>}
+        {missingDate && (
+          <small className="danger-text">연습을 위해 시작일이나 마감일을 입력하세요.</small>
+        )}
         <div className="line">
           <b>진도 관리</b>
           <div className="segment">
@@ -200,19 +234,21 @@ export function Editor({
             ))}
           </div>
         </div>
-        <label className="line">
-          <span className="inline">
-            <Bell size={16} /> 마감 · 진도 알림
-          </span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={n.notify}
-            onChange={() => patch({ notify: !n.notify })}
-          />
-        </label>
+        {!practice && (
+          <label className="line">
+            <span className="inline">
+              <Bell size={16} /> 마감 · 진도 알림
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={n.notify}
+              onChange={() => patch({ notify: !n.notify })}
+            />
+          </label>
+        )}
         <footer>
-          {exists && (
+          {exists && remove && (
             <button
               type="button"
               className="icon danger-text"
@@ -225,7 +261,7 @@ export function Editor({
           <button type="button" className="btn" onClick={close}>
             취소
           </button>
-          <button className="btn primary" disabled={!n.title.trim() || invalid}>
+          <button className="btn primary" disabled={!n.title.trim() || invalid || missingDate}>
             저장
           </button>
         </footer>
@@ -239,11 +275,17 @@ export function NameForm({
   value,
   close,
   save,
+  tip,
+  submit = '저장',
+  placeholder,
 }: {
   title: string
   value: string | Column
   close: () => void
   save: (name: string, column?: Column) => void
+  tip?: Tip
+  submit?: string
+  placeholder?: string
 }) {
   const [name, setName] = useState(typeof value === 'string' ? value : value.title)
   const [col, set] = useState(typeof value === 'string' ? undefined : value)
@@ -252,14 +294,16 @@ export function NameForm({
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          save(name.trim(), col && { ...col, title: name.trim() })
+          if (name.trim()) save(name.trim(), col && { ...col, title: name.trim() })
         }}
       >
+        {tip && <PracticeTip tip={tip} fill={setName} />}
         <label>
           이름
           <input
             data-focus
             value={name}
+            placeholder={placeholder}
             required
             maxLength={40}
             onChange={(e) => setName(e.target.value)}
@@ -309,7 +353,7 @@ export function NameForm({
             취소
           </button>
           <button className="btn primary" disabled={!name.trim()}>
-            저장
+            {submit}
           </button>
         </footer>
       </form>

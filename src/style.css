@@ -1725,6 +1725,12 @@ th .inline span {
   }
 }
 @media (max-width: 365px) {
+  .hero {
+    grid-template-columns: 2fr 1fr;
+  }
+  .orbit {
+    width: 110%;
+  }
   .board-title h1 {
     font-size: 24px;
   }

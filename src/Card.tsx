@@ -24,7 +24,17 @@ export type Actions = {
   finish: (n: Note) => void
   day: string
 }
-export function Card({ n, actions: a, lifted }: { n: Note; actions: Actions; lifted: boolean }) {
+type PracticeActions = Pick<Actions, 'day' | 'change'> & { practice: true; finish?: () => void }
+export function Card({
+  n,
+  actions: a,
+  lifted,
+}: {
+  n: Note
+  actions: Actions | PracticeActions
+  lifted: boolean
+}) {
+  const practice = 'practice' in a
   const p = percent(n)
   const adjust = (amount: number) => a.change({ ...n, current: n.current + amount })
   return (
@@ -33,32 +43,38 @@ export function Card({ n, actions: a, lifted }: { n: Note; actions: Actions; lif
       data-note={n.id}
       data-lifted={lifted || undefined}
       onClick={(e) => {
-        if (!(e.target as HTMLElement).closest('button,input,label')) a.edit(n)
+        if (!practice && !(e.target as HTMLElement).closest('button,input,label')) a.edit(n)
       }}
     >
       <div className="paper-head">
-        <button className="paper-title" onClick={() => a.edit(n)}>
-          {n.title}
-        </button>
-        <Menu label={n.title + ' 메뉴'} trigger={<Ellipsis size={20} />}>
-          <button onClick={() => a.edit(n)}>
-            <Pencil />
-            노트 편집
-          </button>
-          <button onClick={() => a.finish(n)}>
-            {n.done ? <RotateCcw /> : <CircleCheck />}
-            {n.done ? '보드로 복원' : '완료함으로 이동'}
-          </button>
-          <button onClick={() => a.copy(n)}>
-            <Copy />
-            노트 복제
-          </button>
-          <hr />
-          <button className="danger-text" onClick={() => a.remove(n)}>
-            <Trash2 />
-            삭제
-          </button>
-        </Menu>
+        {practice ? (
+          <span className="paper-title">{n.title}</span>
+        ) : (
+          <>
+            <button className="paper-title" onClick={() => a.edit(n)}>
+              {n.title}
+            </button>
+            <Menu label={n.title + ' 메뉴'} trigger={<Ellipsis size={20} />}>
+              <button onClick={() => a.edit(n)}>
+                <Pencil />
+                노트 편집
+              </button>
+              <button onClick={() => a.finish(n)}>
+                {n.done ? <RotateCcw /> : <CircleCheck />}
+                {n.done ? '보드로 복원' : '완료함으로 이동'}
+              </button>
+              <button onClick={() => a.copy(n)}>
+                <Copy />
+                노트 복제
+              </button>
+              <hr />
+              <button className="danger-text" onClick={() => a.remove(n)}>
+                <Trash2 />
+                삭제
+              </button>
+            </Menu>
+          </>
+        )}
       </div>
       {(n.body || n.sticker) && (
         <div className="note-body">
@@ -148,7 +164,8 @@ export function Card({ n, actions: a, lifted }: { n: Note; actions: Actions; lif
           className="complete"
           title={n.done ? '보드로 복원' : '완료하기'}
           aria-label={n.title + (n.done ? ' 복원' : ' 완료')}
-          onClick={() => a.finish(n)}
+          disabled={!a.finish}
+          onClick={() => a.finish?.(n)}
         >
           {n.done ? <RotateCcw size={16} /> : <Check size={14} strokeWidth={3} />}
         </button>

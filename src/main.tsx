@@ -2,11 +2,8 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
 import {
   Bell,
-  CalendarDays,
   Check,
   ChevronDown,
-  CircleCheckBig,
-  Columns3,
   Download as Down,
   Ellipsis,
   ListFilter,
@@ -20,6 +17,7 @@ import {
   Pencil,
   X,
   CircleHelp,
+  CirclePlay,
   ArrowLeft,
   ArrowRight,
   Layers,
@@ -27,17 +25,9 @@ import {
   FilePlus2,
 } from 'lucide-react'
 import { iso, ratio, brief, distance, kinds, validBoards } from '../shared.mjs'
-import {
-  type Board,
-  type Column,
-  type Note,
-  newNote,
-  emptyBoard,
-  newColumn,
-  uid,
-  range,
-} from './model'
-import { Modal, Menu, Meter, Confirm, Download } from './ui'
+import { type Board, type Column, type Note, newNote, newColumn, uid, range } from './model'
+import { CreateBoard, Tutorial, Welcome } from './Onboarding'
+import { Modal, Menu, Meter, Confirm, Download, ViewTabs } from './ui'
 import { Editor, NameForm } from './Editor'
 import { Card, type Actions } from './Card'
 import { Year } from './Year'
@@ -59,11 +49,11 @@ type Panel =
   | 'column'
   | 'confirm'
   | ''
-const tabs = ['보드', '연간 일정', '완료함']
 const filters = ['전체', '7일 이내 마감', '기한 지남', '알림 켜짐', ...kinds]
 const selectedKey = 'mas-active'
 function App() {
   const { boards, update, project, status, retry } = useBoards()
+  const [tour, setTour] = useState<'off' | 'practice' | 'finished'>('off')
   const [active, choose] = useState(() => localStorage.getItem(selectedKey))
   const [panel, show] = useState<Panel>('')
   const [tab, view] = useState(0)
@@ -94,7 +84,13 @@ function App() {
   }, [message])
   useEffect(() => {
     function hotkey(e: KeyboardEvent) {
-      if (panel || (e.target as HTMLElement)?.matches('input,textarea,select')) return
+      if (
+        !boards.length ||
+        tour !== 'off' ||
+        panel ||
+        (e.target as HTMLElement)?.matches('input,textarea,select')
+      )
+        return
       if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key === 'k')) {
         e.preventDefault()
         show('search')
@@ -103,8 +99,8 @@ function App() {
     }
     window.addEventListener('keydown', hotkey)
     return () => window.removeEventListener('keydown', hotkey)
-  }, [panel])
-  if (!boards.length)
+  }, [panel, tour, boards.length])
+  if (status === 'loading' || status === 'failed')
     return (
       <div className="loading">
         {status === 'failed' ? (
@@ -119,16 +115,7 @@ function App() {
         )}
       </div>
     )
-  const b = drag.preview?.board ?? boards.find((x) => x.id === active) ?? boards[0]
-  const { notes, columns } = b
-  const total = notes.length
-  const progress = total
-    ? Math.round((notes.reduce((sum, n) => sum + ratio(n), 0) / total) * 100)
-    : 0
-  const alerts = brief([b], day)
   const close = () => show('')
-  const save = (changes: Partial<Board>) =>
-    update(boards.map((x) => (x.id === b.id ? { ...b, ...changes } : x)))
   const confirm = (title: string, description: string, run: () => void, label?: string) => {
     ask({ title, description, confirm: run, label })
     show('confirm')
@@ -146,6 +133,79 @@ function App() {
     changeTab(0)
     close()
   }
+  function beginTutorial() {
+    close()
+    toast('')
+    window.scrollTo(0, 0)
+    setTour('practice')
+  }
+  if (tour === 'practice')
+    return <Tutorial exit={() => setTour('off')} finish={() => setTour('finished')} />
+  const addBoards = (items: Board[]) => {
+    update([...boards, ...items])
+    setTour('off')
+    activate(items[0].id)
+  }
+  const sharedDialogs = (
+    <>
+      <input
+        hidden
+        ref={file}
+        type="file"
+        accept=".json"
+        onChange={async (e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ''
+          if (!f) return
+          try {
+            if (f.size > 4 * 1024 * 1024) throw Error()
+            const data: Board[] = JSON.parse(await f.text())
+            if (!validBoards(data)) throw Error()
+            const imported = data.map((v) => ({ ...v, id: uid(), imported: true }))
+            confirm(
+              '백업을 가져올까요?',
+              imported.length + '개 보드를 추가합니다. 기존 보드는 유지됩니다.',
+              () => addBoards(imported),
+              '가져오기',
+            )
+          } catch {
+            toast('올바른 MaS 백업 파일을 선택해 주세요.')
+          }
+        }}
+      />
+      {panel === 'board-new' && <CreateBoard close={close} save={(next) => addBoards([next])} />}
+      {panel === 'confirm' && question && <Confirm {...question} close={close} />}
+      {message && (
+        <div role="status" className="toast">
+          {message}
+        </div>
+      )}
+    </>
+  )
+  if (!boards.length || tour === 'finished')
+    return (
+      <>
+        <Welcome
+          local={!!project}
+          finished={tour === 'finished'}
+          existing={!!boards.length}
+          create={() => show('board-new')}
+          begin={beginTutorial}
+          restore={() => file.current?.click()}
+          back={() => setTour('off')}
+        />
+        {sharedDialogs}
+      </>
+    )
+  const b = drag.preview?.board ?? boards.find((x) => x.id === active) ?? boards[0]
+  const { notes, columns } = b
+  const total = notes.length
+  const progress = total
+    ? Math.round((notes.reduce((sum, n) => sum + ratio(n), 0) / total) * 100)
+    : 0
+  const alerts = brief([b], day)
+  const save = (changes: Partial<Board>) =>
+    update(boards.map((x) => (x.id === b.id ? { ...b, ...changes } : x)))
   const edit = (n: Note) => {
     write(n)
     show('note')
@@ -240,18 +300,7 @@ function App() {
             <img src="./mars.svg" alt="" />
             <span>MaS</span>
           </button>
-          <nav data-tab={tab}>
-            {[Columns3, CalendarDays, CircleCheckBig].map((Icon, i) => (
-              <button
-                key={i}
-                onClick={() => changeTab(i)}
-                aria-current={i === tab ? 'page' : undefined}
-              >
-                <Icon size={18} strokeWidth={i === tab ? 2.4 : 2} />
-                {tabs[i]}
-              </button>
-            ))}
-          </nav>
+          <ViewTabs tab={tab} change={changeTab} />
           <div className="controls">
             <button className="dot" onClick={() => show('dot')} aria-label="ChatGPT Dot 연동">
               <Dot />
@@ -298,6 +347,10 @@ function App() {
                 <Upload />
                 백업 가져오기
               </button>
+              <button onClick={beginTutorial}>
+                <CirclePlay />
+                튜토리얼 시작
+              </button>
               <button onClick={() => show('help')}>
                 <CircleHelp />
                 사용 안내
@@ -312,34 +365,6 @@ function App() {
                 </>
               )}
             </Menu>
-            <input
-              hidden
-              ref={file}
-              type="file"
-              accept=".json"
-              onChange={async (e) => {
-                const f = e.target.files?.[0]
-                e.target.value = ''
-                if (!f) return
-                try {
-                  if (f.size > 4 * 1024 * 1024) throw Error()
-                  const data: Board[] = JSON.parse(await f.text())
-                  if (!validBoards(data)) throw Error()
-                  const imported = data.map((v) => ({ ...v, id: uid() }))
-                  confirm(
-                    '백업을 가져올까요?',
-                    imported.length + '개 보드를 추가합니다. 기존 보드는 유지됩니다.',
-                    () => {
-                      update([...boards, ...imported])
-                      activate(imported[0].id)
-                    },
-                    '가져오기',
-                  )
-                } catch {
-                  toast('올바른 MaS 백업 파일을 선택해 주세요.')
-                }
-              }}
-            />
           </div>
         </div>
       </header>
@@ -607,7 +632,7 @@ function App() {
           remove={() => remove(draft)}
         />
       )}
-      {panel === 'confirm' && question && <Confirm {...question} close={close} />}
+      {sharedDialogs}
       {panel === 'column' && column && (
         <NameForm
           title={column.title ? '카테고리 편집' : '카테고리 추가'}
@@ -629,20 +654,14 @@ function App() {
           }}
         />
       )}
-      {(panel === 'board-new' || panel === 'board-edit') && (
+      {panel === 'board-edit' && (
         <NameForm
-          title={panel === 'board-new' ? '새 보드' : '보드 이름 변경'}
-          value={panel === 'board-new' ? '' : b.title}
+          title="보드 이름 변경"
+          value={b.title}
           close={close}
           save={(title) => {
-            if (panel === 'board-new') {
-              const next = emptyBoard(title)
-              update([...boards, next])
-              activate(next.id)
-            } else {
-              save({ title })
-              close()
-            }
+            save({ title })
+            close()
           }}
         />
       )}
@@ -713,9 +732,15 @@ function App() {
             확인할 수 있습니다.
           </p>
           <p className="notice">
-            처음 제공되는 예시 날짜는 사용법 안내용입니다. 실제 공고를 확인한 뒤 수정하세요. 예시의
-            내용을 편집하거나 진도를 바꾸면 내 노트가 됩니다.
+            {project
+              ? '이 PC의 .data/boards.json에 저장됩니다.'
+              : '현재 브라우저에만 저장됩니다. 사이트 데이터를 지우면 보드도 사라집니다.'}{' '}
+            다른 환경으로 옮기려면 내 공간 설정에서 백업을 내려받으세요.
           </p>
+          <button className="btn primary" onClick={beginTutorial}>
+            <CirclePlay size={17} />
+            튜토리얼 시작
+          </button>
           {notes.some((n) => n.sample) && (
             <footer>
               <button className="btn" onClick={clearing}>
@@ -725,11 +750,7 @@ function App() {
           )}
         </Modal>
       )}
-      {message && (
-        <div role="status" className="toast">
-          {message}
-        </div>
-      )}
+
       {['conflict', 'error'].includes(status) && (
         <div className="save-error" role="alert">
           {status === 'conflict'

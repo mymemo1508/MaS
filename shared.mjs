@@ -42,6 +42,7 @@ export function validBoards(boards) {
     boards.every(
       (b) =>
         name(b.title) &&
+        (b.imported === undefined || typeof b.imported === 'boolean') &&
         unique(b.columns) &&
         b.columns.length > 0 &&
         b.columns.every(
