@@ -6,5 +6,6 @@ MaS-backup*.json
 .env.*
 *.log
 test-output/
+/reference/
 .DS_Store
 Thumbs.db

@@ -1,94 +1,124 @@
-import { Heart, Star } from 'lucide-react'
+import { useId } from 'react'
+import { Award, BookOpen, CodeXml, GraduationCap, Heart, Star } from 'lucide-react'
 
-export function Art({ name, size = 32 }: { name: string; size?: number }) {
-  const draws: Record<string, React.ReactNode> = {
-    award: (
-      <>
-        <path fill="#ff966d" d="M11 18 6 34l7-2 4 6 4-16 4 15 4-6 7 2-7-17Z" />
-        <path
-          fill="#ffda62"
-          d="M15 4q5-5 10 0 7-1 8 6 5 5 0 10 0 6-7 7-5 5-10 1-7 0-8-7-6-5-1-10 0-7 8-7Z"
-        />
-        <path
-          fill="white"
-          d="m20 8 2.5 5 5 .6-3.8 4L25 23l-5-2.6-5 2.6 1-5-4-4.4 5.5-.6Z"
-          strokeWidth="1.8"
-        />
-      </>
-    ),
-    cap: (
-      <>
-        <path fill="#7dd9b7" d="M8 17v11q12 10 24-1V16Z" />
-        <path fill="#98e7c4" d="M2 15 20 6l18 8-17 10Z" />
-        <path d="m21 15 14 4 1 10" />
-        <path fill="#ffcd5d" d="M33 33q2-11 5-1l-5 1Z" />
-      </>
-    ),
-    book: (
-      <g transform="rotate(-9 20 20)">
-        <path fill="#fff" d="M6 10q5-3 14 2 9-5 15-2v21q-8-1-14 3-7-4-15-3Z" />
-        <path fill="#91c8ff" d="M3 7q8-2 17 3 9-5 17-3v20q-9-1-17 4-9-5-17-4Z" />
-        <path d="M20 10v20M8 14l7 1m-7 4 5 1m12-5 7-2m-7 7 6-2" strokeWidth="1.7" />
-      </g>
-    ),
-    code: (
-      <g transform="rotate(6 20 20)">
-        <rect x="3" y="6" width="34" height="28" rx="5" fill="#c1abff" />
-        <path d="M3 14h34M9 10h.3m4 0h.3m4 0h.3m-3 9-5 4 5 4m11-8 5 4-5 4m-4-9-4 10" />
-      </g>
-    ),
-    heart: <Heart x={3} y={3} size={34} fill="#ffabb6" />,
-    star: <Star x={3} y={3} size={34} fill="#ffd074" />,
+const symbols = {
+  award: Award,
+  cap: GraduationCap,
+  book: BookOpen,
+  code: CodeXml,
+  heart: Heart,
+  star: Star,
+}
+
+function Folder({ name, size }: { name: keyof typeof symbols; size: number }) {
+  const id = useId()
+  const Glyph = symbols[name]
+  return (
+    <svg className="folder" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <linearGradient id={id + '-front'} x1=".32" x2=".48" y2="1">
+          <stop stopColor="var(--gleam)" />
+          <stop offset=".55" stopColor="var(--fill)" />
+          <stop offset="1" stopColor="var(--shade)" />
+        </linearGradient>
+        <linearGradient id={id + '-glass'} x2="0" y2="1">
+          <stop stopColor="white" stopOpacity=".95" />
+          <stop offset="1" stopColor="white" stopOpacity=".09" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M3 31 1.5 8Q1.4 5 4 5L14 4Q16 4 17 6L19 8 32 7Q35 7 35 10L36 28Q35 32 30 32L6 35Q3 35 3 31Z"
+        fill={'url(#' + id + '-front)'}
+        stroke="var(--shade)"
+      />
+      <path d="m4 8 10-1" stroke="white" strokeLinecap="round" />
+      <path d="M5 13 32 9 34 22 6 25Z" fill="#ebf3ff" stroke="#9caab7" strokeWidth=".7" />
+      <path d="M6 15 34 11 34 22 6 25Z" fill="white" />
+      <path
+        d="M3 32 6 18Q6.5 16 9 16L36 12Q39 12 38.5 15L35 30Q34 32 32 32L6 35Q3 35 3 32Z"
+        fill={'url(#' + id + '-front)'}
+        stroke="var(--shade)"
+        strokeWidth=".95"
+      />
+      <path
+        d="M5 28 7 18Q7 17 10 17L36 13Q38 13 37 15L36 19Q12 20 5 28Z"
+        fill={'url(#' + id + '-glass)'}
+        opacity=".82"
+      />
+      <path d="M6 33.4 31 30.8Q34 30 34 28" fill="none" stroke="#ffffff75" strokeWidth="1" />
+      <Glyph
+        x="14"
+        y="16"
+        width="15"
+        height="15"
+        strokeWidth="2.7"
+        color="white"
+        transform="skewX(-8) translate(3 0)"
+      />
+    </svg>
+  )
+}
+
+export function Art({ name, size = 34 }: { name: string; size?: number }) {
+  const id = useId()
+  if (name in symbols) return <Folder name={name as keyof typeof symbols} size={size} />
+  if (name === 'planet') return <img src="./mars.svg" alt="" width={size} />
+  const gloss = (color: string) => 'url(#' + id + '-' + color + ')'
+  const faces: Record<string, React.ReactNode> = {
     pencil: (
-      <g strokeWidth="1.7">
-        <path d="M6 33c-6 6 12-1 15 1s-7 4-2 4l14-3" strokeWidth="1.2" />
-        <g transform="rotate(39 21 19)">
-          <path fill="#ffd75e" d="M16 5h9v24l-4.5 8-4.5-8Z" />
-          <path fill="#ffa49e" d="M16 8V4q0-2 2-2h5q2 0 2 2v4Z" />
-          <path fill="#fff" d="M16 8h9v4h-9Z" />
-          <path d="M20 13v15" strokeWidth="1" />
-          <path fill="#ffebc4" d="m16 29 3-1 2 1 2-1 2 1-4.5 8Z" />
-          <path d="m20 36-1-2h3Z" fill="currentColor" />
-        </g>
-        <path d="M9 5v7m-3-4h6m18 13v5m-2-2h5" />
+      <g transform="rotate(38 20 20)">
+        <rect x="15.5" y="1" width="10" height="10" rx="3" fill={gloss('pink')} stroke="#df6a52" />
+        <path d="M15 30 20.5 40 26 30" fill="#f6cb91" stroke="#ce9556" />
+        <path d="M18 35 20.5 40 23 35Z" fill="#2e435a" />
+        <path d="M15 10H26V31L23 30 20 31 17 30 15 31Z" fill={gloss('gold')} stroke="#cc8207" />
+        <rect x="14.5" y="7" width="12" height="5" rx="1" fill={gloss('silver')} stroke="#788da1" />
+        <path d="M17 14v14" stroke="white" strokeWidth="1.1" />
       </g>
     ),
     books: (
-      <g strokeWidth="1.7" transform="rotate(7 20 20)">
-        <path fill="#fff" d="M6 22h29v12H7q-5-6-1-12Z" />
-        <path fill="#88afff" d="M35 22H8Q1 29 8 34h27v-3H10q-3-4 0-6h25Z" />
-        <path fill="#ffad86" d="M4 15h28q5 4 0 9H4Z" />
-        <path fill="#fff" d="M4 17h24q3 3 0 5H4Z" />
-        <path fill="#ffe073" d="M37 6H11q-6 4 0 10h26Z" />
-        <path fill="#fff" d="M37 8H14q-3 3 0 6h23Z" />
-        <path fill="#ff8366" d="M20 11v9l3-3 3 2v-8Z" />
+      <g transform="rotate(-6 20 20)">
+        {[
+          ['blue', '#0363ad'],
+          ['green', '#499907'],
+          ['gold', '#d78600'],
+        ].map(([fill, stroke], i) => (
+          <g
+            key={i}
+            transform={'translate(' + (i === 1 ? 2 : -1) + ' ' + (23 - i * 9) + ')'}
+            stroke={stroke}
+          >
+            <path d="M3 6 13 1H37L31 6 31 15H6Q1 15 3 6Z" fill={gloss(fill)} />
+            <path fill="#fff" d="M31 8 37 3V10L31 14Z" />
+            <path d="M4 8H30M7 2.8h25" stroke="#ffffffad" />
+            <path d="M8 9v5m2-5v5m16-5v5" stroke="#fbffd3" strokeWidth="1.1" />
+          </g>
+        ))}
       </g>
     ),
     keyboard: (
       <>
-        <rect x="4" y="6" width="32" height="23" rx="3" fill="#d3c1ff" />
-        <path fill="white" d="m4 29-3 5h38l-3-5Z" />
-        <path d="m13 13-5 4 5 4m14-8 5 4-5 4m-5-10-4 12" />
+        <rect x="4" y="6" width="32" height="23" rx="3" fill={gloss('blue')} stroke="#487695" />
+        <path fill={gloss('silver')} d="m4 29-3 5h38l-3-5Z" stroke="#637783" />
+        <path d="m13 13-5 4 5 4m14-8 5 4-5 4m-5-10-4 12" stroke="white" strokeWidth="2" />
       </>
     ),
     target: (
       <>
-        <circle cx="18" cy="22" r="15" fill="#ff8768" />
+        <circle cx="18" cy="22" r="16" fill={gloss('pink')} />
         <circle cx="18" cy="22" r="10" fill="white" />
-        <circle cx="18" cy="22" r="4" fill="#ff8768" />
-        <path d="M18 22 36 4m-6 6V5m0 5h6" />
+        <circle cx="18" cy="22" r="5" fill={gloss('pink')} />
+        <path d="M18 22 36 4m-6 6V5m0 5h6" stroke="#21446d" strokeWidth="2.5" />
       </>
     ),
     coffee: (
       <>
-        <path d="M9 16h22l-3 20H12Z" fill="#fff" />
-        <path d="M6 12h28v5H6Z" fill="#e7af79" />
-        <path d="M10 21h20l-1 9H11Z" fill="#e7af79" />
-        <path d="M15 8q-4-2 1-5m7 5q-4-2 1-5" />
+        <path d="M9 16h22l-3 20H12Z" fill={gloss('silver')} stroke="#7d8da6" />
+        <path d="M6 12h28v5H6Z" fill={gloss('gold')} />
+        <path d="M10 21h20l-1 9H11Z" fill={gloss('green')} />
+        <path d="M15 8q-4-2 1-5m7 5q-4-2 1-5" stroke="#649eb2" strokeWidth="2.1" />
       </>
     ),
   }
-  if (name === 'planet') return <img src="./mars.svg" alt="" width={size} />
   return (
     <svg
       aria-hidden="true"
@@ -96,19 +126,50 @@ export function Art({ name, size = 32 }: { name: string; size?: number }) {
       height={size}
       viewBox="0 0 40 40"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
+      strokeWidth=".65"
       strokeLinejoin="round"
+      strokeLinecap="round"
     >
-      {draws[name]}
+      <defs>
+        {[
+          ['gold', '#ffe552', '#ffc017', '#d77c02'],
+          ['silver', '#dbe3ee', '#edf6ff', '#8097aa'],
+          ['pink', '#ff8973', '#ff576d', '#c92c55'],
+          ['blue', '#91e3ff', '#409cf4', '#1356bc'],
+          ['green', '#99f232', '#78c72b', '#3b9523'],
+        ].map(([name, light, mid, dark]) => (
+          <linearGradient
+            key={name}
+            id={id + '-' + name}
+            x2={name === 'green' || name === 'blue' ? '0' : '1'}
+            y2={name === 'green' || name === 'blue' ? '1' : '0'}
+          >
+            <stop stopColor={light} />
+            <stop offset=".25" stopColor="white" />
+            <stop offset=".4" stopColor={light} />
+            <stop offset=".44" stopColor={mid} />
+            <stop offset="1" stopColor={dark} />
+          </linearGradient>
+        ))}
+      </defs>
+      {faces[name]}
     </svg>
   )
 }
+
 export function Dot() {
+  const id = useId()
   return (
     <svg viewBox="0 0 24 24" width={21} height={21} aria-hidden="true">
-      <path d="M2 13C2 7 5 2 12 2s10 5 10 11c0 5-4 9-10 9S2 19 2 13Z" fill="currentColor" />
+      <defs>
+        <linearGradient id={id} x2="0" y2="1">
+          <stop stopColor="#699bd0" />
+          <stop offset=".5" stopColor="#153568" />
+          <stop offset="1" stopColor="#38619f" />
+        </linearGradient>
+      </defs>
+      <circle cx="12" cy="12" r="10.6" fill={'url(#' + id + ')'} />
+      <ellipse cx="11.8" cy="6" rx="6.5" ry="3.5" fill="#ffffff4d" />
       <path d="M10 11v3m6-3v3" stroke="white" strokeLinecap="round" strokeWidth="2.3" />
     </svg>
   )

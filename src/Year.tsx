@@ -64,7 +64,9 @@ export function Year({ board, notes, edit, create }: Props) {
               {board.columns.map((c) => (
                 <th key={c.id}>
                   <div className="inline">
-                    <Art name={c.icon} size={24} />
+                    <span className={c.color}>
+                      <Art name={c.icon} size={26} />
+                    </span>
                     {c.title}
                   </div>
                 </th>

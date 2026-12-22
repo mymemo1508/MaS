@@ -1,62 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 164" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 150" fill="none">
  <defs>
-  <path id="star" d="M0-10Q1-1 8 0 1 2 0 10-2 2-8 0-1-1 0-10Z" stroke="#202431" stroke-width="1.7" fill="#ffcf51"/>
-  <clipPath id="planet"><circle r="31"/></clipPath>
+  <radialGradient id="sphere" cx=".47" cy=".4" r=".6">
+    <stop stop-color="#51dfff" stop-opacity="0"/>
+    <stop offset=".59" stop-color="#19cdff" stop-opacity=".08"/>
+    <stop offset=".75" stop-color="#0a76d4" stop-opacity=".25"/>
+    <stop offset=".87" stop-color="#a7faff" stop-opacity=".4"/>
+    <stop offset=".96" stop-color="#fff" stop-opacity=".75"/>
+    <stop offset="1" stop-color="#b4e8ff" stop-opacity=".35"/>
+  </radialGradient>
+  <linearGradient id="shine" x2=".2" y2="1">
+    <stop stop-color="white" stop-opacity=".94"/>
+    <stop offset="1" stop-color="white" stop-opacity=".04"/>
+  </linearGradient>
+  <linearGradient id="leaf" x1="0" y1="1" x2=".55" y2="0">
+    <stop stop-color="#21930a"/><stop offset=".53" stop-color="#9adc04"/><stop offset="1" stop-color="#e6ff83"/>
+  </linearGradient>
+  <linearGradient id="flow">
+    <stop stop-color="white" stop-opacity="0"/><stop offset=".6" stop-color="#ccfaff" stop-opacity=".52"/><stop offset="1" stop-color="#cbfaff" stop-opacity="0"/>
+  </linearGradient>
+  <g id="bubble">
+    <circle r="44" fill="url(#sphere)" stroke="#c0f3ff" stroke-width="1"/>
+    <ellipse cx="-6" cy="-25" rx="29" ry="14.4" transform="rotate(-16 -6 -25)" fill="url(#shine)"/>
+    <ellipse cx="-26" cy="-26" rx="7" ry="3.5" fill="#fff" transform="rotate(-39 -26 -26)"/>
+    <path d="M-36 12Q-20 53 24 28Q-15 62-36 12" fill="#ecffff" opacity=".89"/>
+    <path d="M30-23Q46-8 37 11Q39-10 30-23" fill="#fff" opacity=".8"/>
+    <circle cx="29" cy="24" r="2.4" fill="white"/>
+  </g>
  </defs>
- <path d="M6 98c32 15 89-3 87-28-3-27-61 10 9 41 25 11 62 7 88-10m68-11c65-5 114-63 192-35" stroke="#878794" stroke-width="1.7" stroke-dasharray="4.1 6.3"/>
- <g transform="translate(338 66) rotate(-22)">
-  <g clip-path="url(#planet)">
-   <circle r="31" fill="#ff9873"/>
-   <path d="M-34 12C-1 31 23 0 19-31L39-7 26 28-5 36Z" fill="#f57956"/>
-   <path d="M-34-3h14q6-1 4-6t6-6H6m-2 4h7M-6 19H7q-9-7 3-7h27M-7 0H6" stroke="#df6248" opacity=".65" stroke-width="5"/>
-   <path d="M-23-14q6-11 23-12" stroke="#ffd2a4" stroke-width="3"/>
-  </g>
-  <circle r="31" stroke="#222430" stroke-width="2.5"/>
-  <path d="M-30-6C-69 1-44 12 0 12S69 1 30-6l1 5C64 8-64 8-31-1Z" fill="#ffdd99" stroke="#222430" stroke-width="2.2"/>
+ <path d="M0 101C200 200 365 0 560 30M0 112C228 190 303 23 560 41M0 86C190 193 390-16 560 52" stroke="url(#flow)" stroke-width="1.1"/>
+ <path d="M0 100C220 202 380-12 560 41 389 9 188 217 0 100" fill="url(#flow)" opacity=".42"/>
+ <use href="#bubble" transform="translate(174 79) scale(.34)"/>
+ <use href="#bubble" transform="translate(208 41) scale(.15)"/>
+ <g transform="translate(299 76) rotate(-9)">
+   <path d="M-25 16Q-26-16 28-20Q28 19-25 16" fill="url(#leaf)"/>
+   <path d="M-25 16Q0 20 28-20Q28 17-25 16" fill="#559e00" opacity=".42"/>
+   <path d="M-33 22Q2 1 26-18M-11 8l4-12m9 4 4-11m-9 14 13 1" stroke="#f2ff9c" stroke-linecap="round"/>
+   <use href="#bubble"/>
  </g>
- <use href="#star" transform="translate(117 42) scale(1.12)"/>
- <use href="#star" transform="translate(283 113) scale(1.08)"/>
- <use href="#star" transform="translate(396 87) scale(.84)"/>
- <use href="#star" transform="translate(140 129) scale(.64)"/>
- <use href="#star" transform="translate(268 31) scale(.7)"/>
- <path d="M47 55h9m-4-5v10m227 5h9m-4-5v10m85-44h7m-3-4v8M155 29h6m-3-3v6" stroke="#2a3040" stroke-width="2.1"/>
- <g fill="#2a3040"><circle cx="104" cy="132" r="1.7"/><circle cx="412" cy="36" r="2"/><circle cx="308" cy="115" r="2"/><circle cx="136" cy="60" r="1.9"/><circle cx="237" cy="22" r="2"/></g>
- <g transform="translate(207 77) rotate(-24)" fill="white" stroke="#1f2531" stroke-width="2.6">
-  <!-- life support pack, boots and suit -->
-  <rect x="-34" y="-6" width="41" height="48" rx="8" fill="#dbe3ef"/>
-  <path d="M-34 10h7v19h-7" fill="#ff8058"/>
-  <path d="M-17 29q-3 8-13 13c-13-10-19 7-11 15 9 9 33 2 43-13C4 62 25 72 35 65c12-9 4-22-6-19l-5-1-6-17Z"/>
-  <path d="M-41 55q11 5 30-9m22 5q4 8 17 10" stroke="#dbe3ef" stroke-width="5"/>
-  <path d="M-35 40q-13-4-10 12 3 9 10 9l2-3q-10-7-2-18Zm68 6q9 9-3 20l5 1q14-9 3-22Z" fill="#bcc9d9"/>
-  <path d="M-30 42q-4 8 4 17l5-1q-7-10-4-18Zm53 2q4 12-5 19l5 2q10-6 5-19Z" fill="#ff875c" stroke-width="2"/>
-  <!-- waving arm -->
-  <path d="M14 6C24 5 34 1 36-9l-2-9q1-5 6 0 1-13 9-9c12 5 7 25-1 36q-9 14-29 16Z"/>
-  <path d="M36-8q7 5 16 4l-2 6q-9 1-16-5Z" fill="#ff885a" stroke-width="2"/>
-  <path d="M49-16q3-6 0-9m-9 7 1 4" stroke-width="1.7"/>
-  <path d="M-20 0q-7 7-6 29 17 13 42 9 10-19 6-35Z"/>
-  <path d="M-19 13q1 15 0 17 19 7 33 5" stroke="#dbe3ef" stroke-width="5"/>
-  <path d="M-26 26q18 10 44 8l-2 6q-22 3-42-8Z" fill="#bbc8d8" stroke-width="2"/>
-  <rect x="-6" y="13" width="19" height="13" rx="3" fill="#f5f8fe" stroke-width="2" transform="rotate(9 4 19)"/>
-  <path d="M-2 19h3" stroke="#ff7854" stroke-width="4"/><path d="M6 19h3m-3 3h2" stroke-width="1.7"/>
-  <path d="M-22 3q-8 1-16 15c-11-2-17 5-14 13 6 12 29 4 35-12" />
-  <path d="M-49 31q10 5 27-10" stroke="#dbe3ef" stroke-width="3.6"/>
-  <path d="M-39 17q5 0 11 13l5-4q-3-10-12-14Z" fill="#ff875c" stroke-width="2"/>
-  <path d="M-40 23q-4 1-5-2" stroke-width="1.7"/>
-  <!-- helmet -->
-  <g transform="translate(-2 -25) rotate(9)">
-   <path d="m-28-13-6-15"/><circle cx="-35" cy="-30" r="4" fill="#ff805f"/>
-   <rect x="-39" y="-8" width="13" height="23" rx="6" fill="#ff946a"/>
-   <path d="M-34-2C-34-44 33-46 36-3 38 21 23 30 0 30-21 30-35 20-34-2Z"/>
-   <path d="M-29 8q6 17 32 17 25 0 29-18" stroke="#d5dfec" stroke-width="5"/>
-   <path d="M-22 0c1-24 49-28 52-2 4 27-52 29-52 2Z" fill="#292e42"/>
-   <path d="M-15-5q2-5 9-6" stroke="#727d99" stroke-width="3"/>
-   <path d="M-5 1q2-6 5 0m12-1q2-6 5 0" stroke="white" stroke-width="2.7"/>
-   <path d="M4 5q2 3 5 0" stroke="white" stroke-width="1.8"/>
-   <path d="M-10 6h3m25-1h3" stroke="#ffa08b" stroke-width="3"/>
-   <rect x="-37.5" y="-7" width="10" height="19" rx="5" fill="#fff"/>
-   <path d="M-33-2v8" stroke="#ff8458"/>
-   <path d="M-17-21q9-6 19-5" stroke="#d5dfec" stroke-width="3.5"/>
-  </g>
-  <path d="M57-34l4-6m1 12 8-2m-8 9 6 1" stroke-width="2.4"/>
- </g>
+ <use href="#bubble" transform="translate(375 103) scale(.22)"/>
+ <use href="#bubble" transform="translate(404 43) scale(.4)"/>
 </svg>

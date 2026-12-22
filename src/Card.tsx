@@ -73,7 +73,7 @@ export function Card({ n, actions: a }: { n: Note; actions: Actions }) {
         <div className="note-body">
           {n.sticker && (
             <span className="sticker">
-              <Art name={n.sticker} size={52} />
+              <Art name={n.sticker} size={40} />
             </span>
           )}
           {n.body}

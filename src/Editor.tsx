@@ -294,7 +294,9 @@ export function NameForm({
                     aria-pressed={v === col.icon}
                     onClick={() => set({ ...col, icon: v })}
                   >
-                    <Art name={v} size={26} />
+                    <span className={col.color}>
+                      <Art name={v} size={29} />
+                    </span>
                   </button>
                 ))}
               </div>

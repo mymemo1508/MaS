@@ -247,7 +247,7 @@ function App() {
         <div className="wrap top-inner">
           <button className="brand" onClick={() => changeTab(0)}>
             <img src="./mars.svg" alt="" />
-            MaS
+            <span>MaS</span>
           </button>
           <nav>
             {[Columns3, CalendarDays, CircleCheckBig].map((Icon, i) => (
@@ -547,14 +547,15 @@ function App() {
                       {stack.map((n) => (
                         <Card n={n} key={n.id} actions={actions} />
                       ))}
-                      {tab === 0 ? (
-                        <button className="add-note" onClick={() => create(c.id)}>
-                          <Plus size={17} />
-                          노트 추가
-                        </button>
-                      ) : (
-                        !stack.length && <p className="empty">완료한 노트가 없어요.</p>
-                      )}
+                      {!stack.length &&
+                        (tab === 0 ? (
+                          <button className="add-note" onClick={() => create(c.id)}>
+                            <Plus size={17} />
+                            노트 추가
+                          </button>
+                        ) : (
+                          <p className="empty">완료한 노트가 없어요.</p>
+                        ))}
                     </div>
                   </section>
                 )
