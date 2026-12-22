@@ -8,6 +8,8 @@ type Snapshot = { boards: Board[] | null; revision: number; project: string }
 const readLocal = (): Snapshot =>
   JSON.parse(localStorage.getItem(localKey) || '{"revision":0,"project":"","boards":null}')
 async function open(): Promise<Snapshot> {
+  // A Pages deployment has no local server. Skip the API probe entirely.
+  if (import.meta.env.MODE === 'pages') return readLocal()
   const res = await fetch(endpoint, { cache: 'no-store' })
   if (res.status === 404 || (res.ok && res.headers.get('content-type')?.includes('text/html')))
     return readLocal()

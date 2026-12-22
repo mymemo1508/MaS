@@ -1,5 +1,6 @@
 package-lock.json
 dist
+dist-pages
 .data
 test-output
 node_modules
