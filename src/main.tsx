@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Bell,
   CalendarDays,
@@ -34,7 +34,6 @@ import {
   newNote,
   emptyBoard,
   newColumn,
-  moveItem,
   uid,
   range,
 } from './model'
@@ -46,6 +45,7 @@ import { Art, Dot } from './Art'
 import DotPanel from './DotPanel'
 import { Alerts, useNotifications } from './Alerts'
 import { useBoards } from './store'
+import { useBoardDrag } from './useBoardDrag'
 import './style.css'
 
 type Panel =
@@ -67,6 +67,7 @@ function App() {
   const [active, choose] = useState(() => localStorage.getItem(selectedKey))
   const [panel, show] = useState<Panel>('')
   const [tab, view] = useState(0)
+  const drag = useBoardDrag(tab)
   const [direction, setDirection] = useState<'forward' | 'back'>()
   const [term, search] = useState('')
   const [filter, apply] = useState('전체')
@@ -118,7 +119,7 @@ function App() {
         )}
       </div>
     )
-  const b = boards.find((x) => x.id === active) || boards[0]
+  const b = drag.preview?.board ?? boards.find((x) => x.id === active) ?? boards[0]
   const { notes, columns } = b
   const total = notes.length
   const progress = total
@@ -196,18 +197,6 @@ function App() {
     const next = columns.slice()
     next.splice(i + by, 0, ...next.splice(i, 1))
     save({ columns: next })
-  }
-  function move(e: DragEvent, c: Column) {
-    e.preventDefault()
-    const id = e.dataTransfer.getData('text/mas')
-    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-note]')
-    const before =
-      target && e.clientY > target.getBoundingClientRect().top + target.offsetHeight / 2
-        ? (target.nextElementSibling as HTMLElement)?.dataset.note
-        : target?.dataset.note
-    save(moveItem(b, id, c.id, before))
-    document.body.classList.remove('dragging')
-    e.currentTarget.classList.remove('over')
   }
   const matches = (n: Note) =>
     [
@@ -473,26 +462,27 @@ function App() {
           <Year board={b} notes={visible} edit={edit} create={create} />
         ) : (
           <>
-            <div key={tab} className="board" style={{ zoom: zoom / 100 }}>
+            <div
+              key={tab}
+              className="board"
+              style={{ zoom: zoom / 100 }}
+              data-sortable={tab === 0 || undefined}
+              onPointerDown={(event) => drag.begin(event, b, save, zoom / 100)}
+              onDragStart={(event) => event.preventDefault()}
+            >
               {columns.map((c, i) => {
                 const stack = visible.filter((n) => n.column === c.id)
                 return (
                   <section
                     className={'column ' + c.color}
                     key={c.id}
-                    onDragOver={(e) => {
-                      if (e.dataTransfer.types.includes('text/mas')) {
-                        e.preventDefault()
-                        e.currentTarget.classList.add('over')
-                      }
-                    }}
-                    onDragLeave={(e) => {
-                      if (!e.currentTarget.contains(e.relatedTarget as Node))
-                        e.currentTarget.classList.remove('over')
-                    }}
-                    onDrop={(e) => move(e, c)}
+                    data-column={c.id}
+                    data-lifted={drag.preview?.column === c.id || undefined}
                   >
-                    <div className="col-head">
+                    <div
+                      className="col-head"
+                      title={tab === 0 ? '드래그해서 카테고리 이동' : undefined}
+                    >
                       <Art name={c.icon} />
                       <h2>{c.title}</h2>
                       <span className="count">{stack.length}</span>
@@ -547,7 +537,12 @@ function App() {
                     </div>
                     <div className="stack">
                       {stack.map((n) => (
-                        <Card n={n} key={n.id} actions={actions} />
+                        <Card
+                          n={n}
+                          key={n.id}
+                          actions={actions}
+                          lifted={drag.preview?.note === n.id}
+                        />
                       ))}
                       {!stack.length &&
                         (tab === 0 ? (

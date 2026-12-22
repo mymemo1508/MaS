@@ -51,6 +51,50 @@ try {
   await page.waitForSelector('.paper')
   assert.equal(await loc('.paper').count(), 12)
   assert.equal(prompt().tasks.length, 0)
+  const headings = () => loc('.board .col-head h2').allTextContents()
+  const original = await headings()
+  const revision = readStore().revision
+  const from = await loc('.board .col-head h2').first().boundingBox()
+  const target = await loc('.board .col-head h2').nth(1).boundingBox()
+  await page.mouse.move(from.x + 10, from.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(target.x + 30, target.y + 55, { steps: 9 })
+  await loc('.drag-preview .column').waitFor({ state: 'attached' })
+  assert.equal(await loc('.board .column[data-lifted] h2').textContent(), original[0])
+  assert.equal((await headings())[1], original[0])
+  assert.equal(readStore().revision, revision)
+  await shot('column-drag')
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  await loc('.drag-preview').waitFor({ state: 'detached' })
+  assert.deepEqual(await headings(), original)
+  assert.equal(readStore().revision, revision)
+  await save(() => loc('.col-head').first().dragTo(loc('.col-head').nth(2)))
+  const reordered = [original[1], original[2], original[0], original[3]]
+  await page.reload()
+  await page.waitForSelector('.paper')
+  assert.deepEqual(await headings(), reordered)
+  await save(() => loc('.col-head').nth(2).dragTo(loc('.col-head').first()))
+  assert.deepEqual(await headings(), original)
+  console.log('OK category preview, Escape, persistence and reordering')
+  const firstStack = loc('.board .column').first()
+  const titles = () => firstStack.locator('.paper-title').allTextContents()
+  const before = await titles()
+  await save(() =>
+    firstStack
+      .locator('.paper-title')
+      .first()
+      .dragTo(firstStack.locator('.paper').nth(2), { targetPosition: { x: 50, y: 20 } }),
+  )
+  assert.deepEqual(await titles(), [before[1], before[0], before[2]])
+  await save(() =>
+    firstStack
+      .locator('.paper-title')
+      .nth(1)
+      .dragTo(firstStack.locator('.paper').first(), { targetPosition: { x: 50, y: 20 } }),
+  )
+  assert.deepEqual(await titles(), before)
+  console.log('OK in-column note sorting')
   await save(() => loc('.steps label').first().click())
   await save(() => loc('.sky').getByRole('button', { name: '진도 더하기' }).click())
   assert.equal(readStore().boards[0].notes.find((n) => n.title.includes('기본서')).current, 13)
@@ -113,15 +157,19 @@ try {
   await click('접수')
   assert.equal(await loc('.paper').count(), 3)
   await loc('.active-filters button').click()
-  await save(() =>
-    loc('.column')
-      .first()
-      .locator('.paper')
-      .first()
-      .dragTo(loc('.column').nth(1).locator('.paper').first(), {
-        targetPosition: { x: 80, y: 20 },
-      }),
+  const noteBox = await loc('.column').first().locator('.paper').first().boundingBox()
+  const destBox = await loc('.column').nth(1).locator('.paper').first().boundingBox()
+  await page.mouse.move(noteBox.x + 35, noteBox.y + 18)
+  await page.mouse.down()
+  await page.mouse.move(destBox.x + 80, destBox.y + 20, { steps: 8 })
+  await loc('.drag-preview .paper').waitFor({ state: 'attached' })
+  assert.equal(
+    await loc('.board .column').nth(1).locator('[data-lifted] .paper-title').innerText(),
+    '테스트 일정',
   )
+  await shot('note-drag')
+  await save(() => page.mouse.up())
+  await loc('.drag-preview').waitFor({ state: 'detached' })
   assert.equal(await loc('.column').nth(1).getByText('테스트 일정', { exact: true }).count(), 1)
   await save(() => click('테스트 일정 완료'))
   assert.equal(prompt().tasks.length, 0)
@@ -198,6 +246,30 @@ try {
   console.log('OK static hosting fallback and storage isolation')
   assert.deepEqual(errors, [])
   console.log('OK rejected stale saves, invalid payloads and cross-origin writes')
+  const mobile = await browser.newPage({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  })
+  await mobile.route('**/api/boards', (route) => route.fulfill({ status: 404 }))
+  await mobile.goto(url)
+  const heading = mobile.locator('.board .col-head').first()
+  const box = await heading.boundingBox()
+  const touch = await mobile.context().newCDPSession(mobile)
+  const dispatch = (type, x = 0) =>
+    touch.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y: box.y + 20 }],
+    })
+  await dispatch('touchStart', 80)
+  await dispatch('touchMove', 200)
+  await dispatch('touchMove', 382)
+  await mobile.locator('.board .column[data-lifted]:nth-child(2)').waitFor({ timeout: 5000 })
+  await dispatch('touchEnd')
+  await mobile.reload()
+  assert.equal(await mobile.locator('.board .col-head h2').nth(1).textContent(), original[0])
+  await mobile.close()
+  console.log('OK touch drag and edge scrolling')
 } catch (e) {
   await shot('failure')
   console.error(errors)

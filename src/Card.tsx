@@ -24,23 +24,14 @@ export type Actions = {
   finish: (n: Note) => void
   day: string
 }
-export function Card({ n, actions: a }: { n: Note; actions: Actions }) {
+export function Card({ n, actions: a, lifted }: { n: Note; actions: Actions; lifted: boolean }) {
   const p = percent(n)
   const adjust = (amount: number) => a.change({ ...n, current: n.current + amount })
   return (
     <article
       className={'paper' + (n.done ? ' done' : '')}
       data-note={n.id}
-      draggable={!n.done}
-      onDragStart={(e) => {
-        e.dataTransfer.setData('text/mas', n.id)
-        e.dataTransfer.effectAllowed = 'move'
-        requestAnimationFrame(() => {
-          if (document.querySelector('[data-note="' + CSS.escape(n.id) + '"]'))
-            document.body.classList.add('dragging')
-        })
-      }}
-      onDragEnd={() => document.body.classList.remove('dragging')}
+      data-lifted={lifted || undefined}
       onClick={(e) => {
         if (!(e.target as HTMLElement).closest('button,input,label')) a.edit(n)
       }}
