@@ -144,23 +144,35 @@ a {
 }
 .brand {
   justify-self: start;
-  gap: 6px;
-  font:
-    italic 860 31px/1.2 Arial,
-    sans-serif;
-  letter-spacing: -2px;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-items: start;
+  gap: 0;
+  font-size: 29px;
+  line-height: 1;
+  text-shadow: 0 1px 1px #ffffffd9;
+  white-space: nowrap;
+}
+.brand-caption {
+  color: #366a9e;
+  font-weight: 630;
+  font-size: 0.38em;
+  letter-spacing: -0.02em;
+  margin: 0 0 -0.18em 0.13em;
+}
+.brand-name {
+  grid-column: 1;
+  color: #135697;
+  font-family: 'Segoe UI', Pretendard, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  padding-bottom: 0.14em;
 }
 .brand img {
-  width: 50px;
-  margin-left: -4px;
-  filter: drop-shadow(0 2px 2px #12548435);
-}
-.brand span {
-  padding-right: 5px;
-  background: linear-gradient(#1194d4 10%, #0655ac 65%, #009cd9);
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 1px white);
+  grid-area: 2 / 2;
+  align-self: start;
+  width: 0.83em;
+  margin: 0.01em 0 0 0.06em;
 }
 nav {
   display: flex;
@@ -1373,10 +1385,7 @@ th .inline span {
     background: linear-gradient(#fffffff2, #def2ffdf);
   }
   .brand {
-    font-size: 26px;
-  }
-  .brand img {
-    width: 43px;
+    font-size: 25px;
   }
   nav {
     grid-row: 2;
@@ -1458,11 +1467,7 @@ th .inline span {
     width: 17px;
   }
   .brand {
-    font-size: 24px;
-    gap: 4px;
-  }
-  .brand img {
-    width: 38px;
+    font-size: clamp(20px, 5.9vw, 24px);
   }
   nav button,
   nav [aria-current] {

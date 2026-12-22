@@ -245,9 +245,10 @@ function App() {
     <>
       <header className="top">
         <div className="wrap top-inner">
-          <button className="brand" onClick={() => changeTab(0)}>
-            <img src="./mars.svg" alt="" />
-            <span>MaS</span>
+          <button className="brand" onClick={() => changeTab(0)} aria-label="MaS · MySpace 보드">
+            <span className="brand-caption">MaS</span>
+            <span className="brand-name">MySpace</span>
+            <img src="./brand-orbit.svg" alt="" />
           </button>
           <nav>
             {[Columns3, CalendarDays, CircleCheckBig].map((Icon, i) => (
