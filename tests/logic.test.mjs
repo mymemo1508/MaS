@@ -33,6 +33,9 @@ test('leap day, year crossings and date ranges', () => {
   assert.equal(shift('2024-02-28', 1), '2024-02-29')
   assert.equal(shift('2024-03-01', -1), '2024-02-29')
   assert.equal(validBoards(make({})), true)
+  const startOnly = make({ due: '' })
+  assert.equal(validBoards(startOnly), true)
+  assert.deepEqual(brief(startOnly, base.start)[0].reasons, ['오늘 시작'])
   for (const bad of [
     { due: '2027-02-29' },
     { start: '2027-03-31' },

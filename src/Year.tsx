@@ -16,7 +16,7 @@ export function Year({ board, notes, edit, create }: Props) {
   const months = Array.from({ length: 12 }, (_, i) => year + '-' + String(i + 1).padStart(2, '0'))
   const now = iso().slice(0, 7)
   const inMonth = (n: Note, m: string) =>
-    n.due.slice(0, 7) >= m && (n.start || n.due).slice(0, 7) <= m
+    (n.due || n.start).slice(0, 7) >= m && (n.start || n.due).slice(0, 7) <= m
   const sorted = notes
     .filter((n) => months.some((m) => inMonth(n, m)))
     .sort((a, b) => (a.start || a.due).localeCompare(b.start || b.due))
@@ -102,7 +102,7 @@ export function Year({ board, notes, edit, create }: Props) {
                       <button
                         className="new-event"
                         aria-label={c.title + ' ' + (i + 1) + '월 일정 추가'}
-                        onClick={() => create(c.id, m + '-01')}
+                        onClick={() => create(c.id, m === now ? iso() : m + '-01')}
                       >
                         <Plus size={16} />
                       </button>

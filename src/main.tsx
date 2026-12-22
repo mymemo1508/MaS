@@ -148,13 +148,13 @@ function App() {
     show('note')
   }
   const create = (id = columns[0].id, date = '') =>
-    edit({ ...newNote(id), due: date, kind: date ? '접수' : '할 일' })
+    edit({ ...newNote(id), start: date || iso(), due: date, kind: date ? '접수' : '할 일' })
   const change = (n: Note) => {
     const exists = notes.some((x) => x.id === n.id)
     const value = { ...n, sample: false, updated: day }
     save({ notes: exists ? notes.map((x) => (x.id === n.id ? value : x)) : [value, ...notes] })
     if (!exists) {
-      changeTab(tab === 1 && n.due ? 1 : 0)
+      changeTab(tab === 1 && (n.start || n.due) ? 1 : 0)
       toast('노트를 추가했습니다.')
       requestAnimationFrame(() =>
         document

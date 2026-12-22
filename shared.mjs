@@ -57,7 +57,7 @@ export function validBoards(boards) {
             stickers.includes(n.sticker) &&
             date(n.start) &&
             date(n.due) &&
-            (!n.start || (n.due && n.start <= n.due)) &&
+            (!n.start || !n.due || n.start <= n.due) &&
             ['done', 'notify', 'sample'].every((key) => typeof n[key] === 'boolean') &&
             int(n.current) &&
             int(n.total) &&

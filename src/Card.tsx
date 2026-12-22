@@ -137,13 +137,13 @@ export function Card({ n, actions: a }: { n: Note; actions: Actions }) {
         </div>
       )}
       <div className="paper-foot">
-        {n.due ? (
+        {n.due || n.start ? (
           <>
-            <span className="date" title={n.due}>
+            <span className="date" title={n.due || n.start}>
               <CalendarDays size={15} />
               {range(n)}
             </span>
-            {!n.done && (
+            {n.due && !n.done && (
               <span className={'due ' + (distance(a.day, n.due) <= 3 ? 'urgent' : '')}>
                 {badge(n.due, a.day)}
               </span>

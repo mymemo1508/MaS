@@ -5,6 +5,40 @@ import { Art } from './Art'
 import { Modal } from './ui'
 import type { Board, Column, Note } from './model'
 
+const dateHint = '----년 --월 --일'
+
+function DateField({
+  label,
+  value,
+  change,
+}: {
+  label: string
+  value: string
+  change: (value: string) => void
+}) {
+  return (
+    <label>
+      {label}
+      <span className="date-field">
+        <input
+          type="date"
+          min="1900-01-01"
+          max="2199-12-31"
+          aria-label={label}
+          placeholder={dateHint}
+          value={value}
+          onChange={(e) => change(e.target.value)}
+        />
+        {!value && (
+          <span className="date-hint" aria-hidden="true">
+            {dateHint}
+          </span>
+        )}
+      </span>
+    </label>
+  )
+}
+
 export function Editor({
   note,
   board,
@@ -43,7 +77,7 @@ export function Editor({
             steps,
             total: mode === '수량' ? n.total : 0,
             current: mode === '수량' ? n.current : 0,
-            due: n.due || n.start,
+
             sample: false,
           })
         }}
@@ -93,26 +127,8 @@ export function Editor({
           />
         </label>
         <div className="fields">
-          <label>
-            시작일
-            <input
-              type="date"
-              min="1900-01-01"
-              max="2199-12-31"
-              value={n.start}
-              onChange={(e) => patch({ start: e.target.value })}
-            />
-          </label>
-          <label>
-            마감일
-            <input
-              type="date"
-              min="1900-01-01"
-              max="2199-12-31"
-              value={n.due}
-              onChange={(e) => patch({ due: e.target.value })}
-            />
-          </label>
+          <DateField label="시작일" value={n.start} change={(start) => patch({ start })} />
+          <DateField label="마감일" value={n.due} change={(due) => patch({ due })} />
         </div>
         {invalid && <small className="danger-text">마감일이 시작일보다 앞섭니다.</small>}
         <div className="line">

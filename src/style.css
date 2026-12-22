@@ -981,8 +981,34 @@ select {
   min-width: 0;
   font-weight: 460;
 }
-input[type='date'] {
-  font-size: 13px !important;
+.date-field {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+.date-field input[type='date'] {
+  font-size: 13px;
+  min-height: 43px;
+}
+/* Native dates ignore placeholder. Keep the calendar button and segmented input operable. */
+.date-hint {
+  position: absolute;
+  left: 11px;
+  color: #637d93;
+  font-size: 13px;
+  font-weight: 460;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.date-field:focus-within .date-hint {
+  display: none;
+}
+.date-field:has(.date-hint) input:not(:focus) {
+  color: transparent;
+}
+.date-field:has(.date-hint) input:not(:focus)::-webkit-datetime-edit {
+  opacity: 0;
 }
 input[type='checkbox'] {
   accent-color: #087ad0;

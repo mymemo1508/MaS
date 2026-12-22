@@ -54,7 +54,7 @@ export const emptyBoard = (title: string): Board => ({
 export const percent = (n: Note) => Math.round(ratio(n) * 100)
 export function range(n: Note) {
   const short = (s: string) => s.slice(5).replace('-', '.')
-  if (!n.due) return ''
+  if (!n.due) return n.start ? short(n.start) + ' 시작' : ''
   return n.start && n.start !== n.due
     ? short(n.start) + ' – ' + short(n.due)
     : short(n.due) + ' (' + '일월화수목금토'[new Date(n.due).getUTCDay()] + ')'
