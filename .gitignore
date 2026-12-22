@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .data/
+MaS-backup*.json
 .env
 .env.*
 *.log

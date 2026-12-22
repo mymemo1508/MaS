@@ -1,12 +1,43 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import {
-  Bell, CalendarDays, Check, ChevronDown, CircleCheckBig, Columns3, Download as Down,
-  Ellipsis, ListFilter, Maximize, Minus, Plus, Search, Settings2, Trash2, Upload,
-  Pencil, X, CircleHelp, ArrowLeft, ArrowRight, Layers, RotateCw, FilePlus2
+  Bell,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  CircleCheckBig,
+  Columns3,
+  Download as Down,
+  Ellipsis,
+  ListFilter,
+  Maximize,
+  Minus,
+  Plus,
+  Search,
+  Settings2,
+  Trash2,
+  Upload,
+  Pencil,
+  X,
+  CircleHelp,
+  ArrowLeft,
+  ArrowRight,
+  Layers,
+  RotateCw,
+  FilePlus2,
 } from 'lucide-react'
 import { iso, ratio, brief, distance, kinds, validBoards } from '../shared.mjs'
-import { type Board, type Column, type Note, newNote, emptyBoard, newColumn, moveItem, uid, range } from './model'
+import {
+  type Board,
+  type Column,
+  type Note,
+  newNote,
+  emptyBoard,
+  newColumn,
+  moveItem,
+  uid,
+  range,
+} from './model'
 import { Modal, Menu, Meter, Confirm, Download } from './ui'
 import { Editor, NameForm } from './Editor'
 import { Card, type Actions } from './Card'
@@ -17,214 +48,703 @@ import { Alerts, useNotifications } from './Alerts'
 import { useBoards } from './store'
 import './style.css'
 
-type Panel = 'search'|'dot'|'alerts'|'help'|'board-new'|'board-edit'|'note'|'column'|'confirm'|''
-const tabs=['보드','연간 일정','완료함']
-const filters=['전체','7일 이내 마감','기한 지남','알림 켜짐',...kinds]
-const selectedKey='mas-active'
-function App(){
-  const {boards,update,project,status,retry}=useBoards()
-  const [active,choose]=useState(()=>localStorage.getItem(selectedKey))
-  const [panel,show]=useState<Panel>('')
-  const [tab,view]=useState(0)
-  const [term,search]=useState('')
-  const [filter,apply]=useState('전체')
-  const [draft,write]=useState<Note>()
-  const [column,configure]=useState<Column>()
-  const [question,ask]=useState<{title:string,description:string,confirm:()=>void,label?:string}>()
-  const [message,toast]=useState('')
-  const [zoom,scale]=useState(100)
-  const [day,today]=useState(iso)
-  const notifications=useNotifications(boards,day,status==='saved')
-  const file=useRef<HTMLInputElement>(null)
-  useEffect(()=>{const t=setInterval(()=>today(iso()),30000);return ()=>clearInterval(t)},[])
-  useEffect(()=>{const t=setTimeout(()=>toast(''),2600);return ()=>clearTimeout(t)},[message])
-  useEffect(()=>{
-    function hotkey(e:KeyboardEvent){
-      if(panel || (e.target as HTMLElement)?.matches('input,textarea,select'))return
-      if(e.key==='/' || ((e.metaKey||e.ctrlKey)&&e.key==='k')){e.preventDefault();show('search')}
-      if(e.key==='Escape')search('')
+type Panel =
+  | 'search'
+  | 'dot'
+  | 'alerts'
+  | 'help'
+  | 'board-new'
+  | 'board-edit'
+  | 'note'
+  | 'column'
+  | 'confirm'
+  | ''
+const tabs = ['보드', '연간 일정', '완료함']
+const filters = ['전체', '7일 이내 마감', '기한 지남', '알림 켜짐', ...kinds]
+const selectedKey = 'mas-active'
+function App() {
+  const { boards, update, project, status, retry } = useBoards()
+  const [active, choose] = useState(() => localStorage.getItem(selectedKey))
+  const [panel, show] = useState<Panel>('')
+  const [tab, view] = useState(0)
+  const [term, search] = useState('')
+  const [filter, apply] = useState('전체')
+  const [draft, write] = useState<Note>()
+  const [column, configure] = useState<Column>()
+  const [question, ask] = useState<{
+    title: string
+    description: string
+    confirm: () => void
+    label?: string
+  }>()
+  const [message, toast] = useState('')
+  const [zoom, scale] = useState(100)
+  const [day, today] = useState(iso)
+  const notifications = useNotifications(boards, day, status === 'saved')
+  const file = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const t = setInterval(() => today(iso()), 30000)
+    return () => clearInterval(t)
+  }, [])
+  useEffect(() => {
+    const t = setTimeout(() => toast(''), 2600)
+    return () => clearTimeout(t)
+  }, [message])
+  useEffect(() => {
+    function hotkey(e: KeyboardEvent) {
+      if (panel || (e.target as HTMLElement)?.matches('input,textarea,select')) return
+      if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key === 'k')) {
+        e.preventDefault()
+        show('search')
+      }
+      if (e.key === 'Escape') search('')
     }
-    window.addEventListener('keydown',hotkey)
-    return ()=>window.removeEventListener('keydown',hotkey)
-  },[panel])
-  if(!boards.length)return <div className="loading">{status==='failed'?<>데이터를 불러오지 못했습니다. 저장 파일과 서버를 확인해 주세요.<button className="btn" onClick={()=>location.reload()}>다시 시도</button></>:'MaS를 여는 중…'}</div>
-  const b=boards.find(x=>x.id===active) || boards[0]
-  const {notes,columns}=b
-  const total=notes.length
-  const progress=total?Math.round(notes.reduce((sum,n)=>sum+ratio(n),0)/total*100):0
-  const alerts=brief([b],day)
-  const close=()=>show('')
-  const save=(changes:Partial<Board>)=>update(boards.map(x=>x.id===b.id?{...b,...changes}:x))
-  const confirm=(title:string,description:string,run:()=>void,label?:string)=>{
-    ask({title,description,confirm:run,label}); show('confirm')
+    window.addEventListener('keydown', hotkey)
+    return () => window.removeEventListener('keydown', hotkey)
+  }, [panel])
+  if (!boards.length)
+    return (
+      <div className="loading">
+        {status === 'failed' ? (
+          <>
+            데이터를 불러오지 못했습니다. 저장 파일과 서버를 확인해 주세요.
+            <button className="btn" onClick={() => location.reload()}>
+              다시 시도
+            </button>
+          </>
+        ) : (
+          'MaS를 여는 중…'
+        )}
+      </div>
+    )
+  const b = boards.find((x) => x.id === active) || boards[0]
+  const { notes, columns } = b
+  const total = notes.length
+  const progress = total
+    ? Math.round((notes.reduce((sum, n) => sum + ratio(n), 0) / total) * 100)
+    : 0
+  const alerts = brief([b], day)
+  const close = () => show('')
+  const save = (changes: Partial<Board>) =>
+    update(boards.map((x) => (x.id === b.id ? { ...b, ...changes } : x)))
+  const confirm = (title: string, description: string, run: () => void, label?: string) => {
+    ask({ title, description, confirm: run, label })
+    show('confirm')
   }
-  const changeTab=(index:number)=>{view(index);apply('전체');search('');window.scrollTo(0,0)}
-  const activate=(id:string)=>{choose(id);localStorage.setItem(selectedKey,id);changeTab(0);close()}
-  const edit=(n:Note)=>{write(n);show('note')}
-  const create=(id=columns[0].id,date='')=>edit({...newNote(id),due:date,kind:date?'접수':'할 일'})
-  const change=(n:Note)=>{
-    const exists=notes.some(x=>x.id===n.id)
-    const value={...n,sample:false,updated:day}
-    save({notes:exists?notes.map(x=>x.id===n.id?value:x):[value,...notes]})
-    if(!exists){changeTab(tab===2?0:tab);toast('노트를 추가했습니다.')}
+  const changeTab = (index: number) => {
+    view(index)
+    apply('전체')
+    search('')
+    window.scrollTo(0, 0)
   }
-  function finish(n:Note){
-    save({notes:notes.map(x=>x.id===n.id?{...x,done:!n.done,updated:day}:x)})
-    toast(n.done?'보드로 복원했습니다.':'완료함으로 옮겼습니다.')
+  const activate = (id: string) => {
+    choose(id)
+    localStorage.setItem(selectedKey, id)
+    changeTab(0)
+    close()
   }
-  const remove=(n:Note)=>confirm('노트를 삭제할까요?',n.title,()=>save({notes:notes.filter(x=>x.id!==n.id)}))
-  const actions:Actions={edit,change,remove,finish,day,copy:n=>edit({...n,id:uid(),done:false,sample:false,title:(n.title+' 복사본').slice(0,100)})}
-  const editCol=(c=newColumn(columns.length))=>{configure(c);show('column')}
-  const shiftCol=(i:number,by:number)=>{
-    const next=columns.slice()
-    next.splice(i+by,0,...next.splice(i,1))
-    save({columns:next})
+  const edit = (n: Note) => {
+    write(n)
+    show('note')
   }
-  function move(e:DragEvent,c:Column){
+  const create = (id = columns[0].id, date = '') =>
+    edit({ ...newNote(id), due: date, kind: date ? '접수' : '할 일' })
+  const change = (n: Note) => {
+    const exists = notes.some((x) => x.id === n.id)
+    const value = { ...n, sample: false, updated: day }
+    save({ notes: exists ? notes.map((x) => (x.id === n.id ? value : x)) : [value, ...notes] })
+    if (!exists) {
+      changeTab(tab === 1 && n.due ? 1 : 0)
+      toast('노트를 추가했습니다.')
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLElement>('[data-note="' + CSS.escape(n.id) + '"]')
+          ?.scrollIntoView({ block: 'nearest', inline: 'nearest' }),
+      )
+    }
+  }
+  function finish(n: Note) {
+    save({ notes: notes.map((x) => (x.id === n.id ? { ...x, done: !n.done, updated: day } : x)) })
+    toast(n.done ? '보드로 복원했습니다.' : '완료함으로 옮겼습니다.')
+  }
+  const remove = (n: Note) =>
+    confirm('노트를 삭제할까요?', n.title, () =>
+      save({ notes: notes.filter((x) => x.id !== n.id) }),
+    )
+  const actions: Actions = {
+    edit,
+    change,
+    remove,
+    finish,
+    day,
+    copy: (n) =>
+      edit({
+        ...n,
+        id: uid(),
+        done: false,
+        sample: false,
+        title: (n.title + ' 복사본').slice(0, 100),
+      }),
+  }
+  const editCol = (c = newColumn(columns.length)) => {
+    configure(c)
+    show('column')
+  }
+  const shiftCol = (i: number, by: number) => {
+    const next = columns.slice()
+    next.splice(i + by, 0, ...next.splice(i, 1))
+    save({ columns: next })
+  }
+  function move(e: DragEvent, c: Column) {
     e.preventDefault()
-    const id=e.dataTransfer.getData('text/mas')
-    const target=(e.target as HTMLElement).closest<HTMLElement>('[data-note]')
-    const before=target && e.clientY>target.getBoundingClientRect().top+target.offsetHeight/2 ?
-      (target.nextElementSibling as HTMLElement)?.dataset.note : target?.dataset.note
-    save(moveItem(b,id,c.id,before))
+    const id = e.dataTransfer.getData('text/mas')
+    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-note]')
+    const before =
+      target && e.clientY > target.getBoundingClientRect().top + target.offsetHeight / 2
+        ? (target.nextElementSibling as HTMLElement)?.dataset.note
+        : target?.dataset.note
+    save(moveItem(b, id, c.id, before))
     document.body.classList.remove('dragging')
     e.currentTarget.classList.remove('over')
   }
-  const matches=(n:Note)=>[n.title,n.body,...n.steps.map(s=>s.text),n.kind,columns.find(c=>c.id===n.column)?.title].join(' ').toLowerCase().includes(term.trim().toLowerCase())
-  const visible=notes.filter(n=>{
-    if((tab!==1 && n.done!==(tab===2)) || !matches(n))return false
-    const days=n.due?distance(day,n.due):Infinity
-    switch(filter){
-      case '전체':return true
-      case '7일 이내 마감':return days>=0&&days<=7
-      case '기한 지남':return days<0&&!n.done
-      case '알림 켜짐':return n.notify
-      default:return n.kind===filter
+  const matches = (n: Note) =>
+    [
+      n.title,
+      n.body,
+      ...n.steps.map((s) => s.text),
+      n.kind,
+      columns.find((c) => c.id === n.column)?.title,
+    ]
+      .join(' ')
+      .toLowerCase()
+      .includes(term.trim().toLowerCase())
+  const visible = notes.filter((n) => {
+    if ((tab !== 1 && n.done !== (tab === 2)) || !matches(n)) return false
+    const days = n.due ? distance(day, n.due) : Infinity
+    switch (filter) {
+      case '전체':
+        return true
+      case '7일 이내 마감':
+        return days >= 0 && days <= 7
+      case '기한 지남':
+        return days < 0 && !n.done
+      case '알림 켜짐':
+        return n.notify
+      default:
+        return n.kind === filter
     }
   })
-  const clearing=()=>confirm('예시 노트를 지울까요?','직접 추가하거나 편집한 노트와 카테고리는 남습니다.',()=>save({notes:notes.filter(n=>!n.sample)}),'예시 지우기')
-  return <>
-    <header className="top"><div className="wrap top-inner">
-      <button className="brand" onClick={()=>changeTab(0)}><img src="./mars.svg" alt=""/>MaS</button>
-      <nav>{[Columns3,CalendarDays,CircleCheckBig].map((Icon,i)=><button key={i} onClick={()=>changeTab(i)} aria-current={i===tab?'page':undefined}>
-        <Icon size={18} strokeWidth={i===tab?2.4:2}/>{tabs[i]}</button>)}</nav>
-      <div className="controls">
-        <button className="dot" onClick={()=>show('dot')} aria-label="ChatGPT Dot 연동"><Dot/><span>Dot 연동</span></button>
-        <button className="icon" onClick={()=>show('search')} aria-label="검색" title="검색 (Ctrl+K)"><Search/></button>
-        <button className="icon bell" onClick={()=>show('alerts')} aria-label="알림" title="알림"><Bell/>{alerts.length>0 && <i/>}</button>
-        <Menu trigger={<img src="./avatar.svg" alt=""/>} className="avatar" label="내 공간 설정">
-          <div className="sub">{status==='saved'?(project?'이 PC에 저장됨':'이 브라우저에 저장됨'):'저장 상태 확인 중'}</div>
-          <button onClick={()=>show('dot')}><Dot/>ChatGPT Dot 연동</button>
-          <Download data={boards}><Down/>백업 내려받기</Download>
-          <button onClick={()=>file.current?.click()}><Upload/>백업 가져오기</button>
-          <button onClick={()=>show('help')}><CircleHelp/>사용 안내</button>
-          {notes.some(n=>n.sample)&&<><hr/><button onClick={clearing}><Trash2/>예시 노트 지우기</button></>}
-        </Menu>
-        <input hidden ref={file} type="file" accept=".json" onChange={async e=>{
-          const f=e.target.files?.[0];e.target.value=''
-          if(!f)return
-          try{
-            if(f.size>4*1024*1024)throw Error()
-            const data:Board[]=JSON.parse(await f.text())
-            if(!validBoards(data))throw Error()
-            const imported=data.map(v=>({...v,id:uid()}))
-            confirm('백업을 가져올까요?',imported.length+'개 보드를 추가합니다. 기존 보드는 유지됩니다.',()=>{update([...boards,...imported]);activate(imported[0].id)},'가져오기')
-          }catch{toast('올바른 MaS 백업 파일을 선택해 주세요.')}
-        }}/>
-      </div>
-    </div></header>
-    <main className="wrap">
-      <div className="hero">
-        <div className="board-info">
-          <div className="inline title-group">
-          <Menu label="보드 선택" className="board-title" trigger={<><h1>{b.title}</h1><ChevronDown strokeWidth={2.4} size={23}/></>}>
-            <div className="sub">나의 스페이스</div>
-            {boards.map(x=><button key={x.id} onClick={()=>activate(x.id)}><Layers/>{x.title}{x.id===b.id&&<Check className="end"/>}</button>)}
-            <hr/><button onClick={()=>show('board-new')}><FilePlus2/>새 보드</button>
-            <button onClick={()=>show('board-edit')}><Pencil/>보드 이름 변경</button>
-            <button onClick={()=>editCol()}><Plus/>카테고리 추가</button>
-            {boards.length>1&&<button className="danger-text" onClick={()=>confirm('보드를 삭제할까요?',b.title+' 보드의 모든 노트가 삭제됩니다.',()=>{
-              const left=boards.filter(x=>x.id!==b.id);update(left);activate(left[0].id)
-            })}><Trash2/>보드 삭제</button>}
-          </Menu>
-          {notes.some(n=>n.sample)&&<button className="sample" title="예시 노트 관리" onClick={()=>show('help')}>예시 포함</button>}
+  const clearing = () =>
+    confirm(
+      '예시 노트를 지울까요?',
+      '직접 추가하거나 편집한 노트와 카테고리는 남습니다.',
+      () => save({ notes: notes.filter((n) => !n.sample) }),
+      '예시 지우기',
+    )
+  return (
+    <>
+      <header className="top">
+        <div className="wrap top-inner">
+          <button className="brand" onClick={() => changeTab(0)}>
+            <img src="./mars.svg" alt="" />
+            MaS
+          </button>
+          <nav>
+            {[Columns3, CalendarDays, CircleCheckBig].map((Icon, i) => (
+              <button
+                key={i}
+                onClick={() => changeTab(i)}
+                aria-current={i === tab ? 'page' : undefined}
+              >
+                <Icon size={18} strokeWidth={i === tab ? 2.4 : 2} />
+                {tabs[i]}
+              </button>
+            ))}
+          </nav>
+          <div className="controls">
+            <button className="dot" onClick={() => show('dot')} aria-label="ChatGPT Dot 연동">
+              <Dot />
+              <span>Dot 연동</span>
+            </button>
+            <button
+              className="icon"
+              onClick={() => show('search')}
+              aria-label="검색"
+              title="검색 (Ctrl+K)"
+            >
+              <Search />
+            </button>
+            <button
+              className="icon bell"
+              onClick={() => show('alerts')}
+              aria-label="알림"
+              title="알림"
+            >
+              <Bell />
+              {alerts.length > 0 && <i />}
+            </button>
+            <Menu
+              trigger={<img src="./avatar.svg" alt="" />}
+              className="avatar"
+              label="내 공간 설정"
+            >
+              <div className="sub">
+                {status === 'saved'
+                  ? project
+                    ? '이 PC에 저장됨'
+                    : '이 브라우저에 저장됨'
+                  : '저장 상태 확인 중'}
+              </div>
+              <button onClick={() => show('dot')}>
+                <Dot />
+                ChatGPT Dot 연동
+              </button>
+              <Download data={boards}>
+                <Down />
+                백업 내려받기
+              </Download>
+              <button onClick={() => file.current?.click()}>
+                <Upload />
+                백업 가져오기
+              </button>
+              <button onClick={() => show('help')}>
+                <CircleHelp />
+                사용 안내
+              </button>
+              {notes.some((n) => n.sample) && (
+                <>
+                  <hr />
+                  <button onClick={clearing}>
+                    <Trash2 />
+                    예시 노트 지우기
+                  </button>
+                </>
+              )}
+            </Menu>
+            <input
+              hidden
+              ref={file}
+              type="file"
+              accept=".json"
+              onChange={async (e) => {
+                const f = e.target.files?.[0]
+                e.target.value = ''
+                if (!f) return
+                try {
+                  if (f.size > 4 * 1024 * 1024) throw Error()
+                  const data: Board[] = JSON.parse(await f.text())
+                  if (!validBoards(data)) throw Error()
+                  const imported = data.map((v) => ({ ...v, id: uid() }))
+                  confirm(
+                    '백업을 가져올까요?',
+                    imported.length + '개 보드를 추가합니다. 기존 보드는 유지됩니다.',
+                    () => {
+                      update([...boards, ...imported])
+                      activate(imported[0].id)
+                    },
+                    '가져오기',
+                  )
+                } catch {
+                  toast('올바른 MaS 백업 파일을 선택해 주세요.')
+                }
+              }}
+            />
           </div>
-          <div className="summary" title={'노트별 진도의 평균 · '+notes.filter(n=>n.done).length+'/'+total+'개 완료'}>전체 진도 <Meter value={progress}/><strong>{progress}%</strong></div>
         </div>
-        <img className="orbit" src="./orbit.svg" alt=""/>
-        <div className="tools">
-          <Menu label="필터" className={'btn filter'+(filter==='전체'?'':' filtered')} trigger={<><ListFilter size={18}/>필터</>}>
-            {filters.map((f,i)=><button key={f} onClick={()=>apply(f)}>{i===4&&<Settings2/>}{f}{filter===f&&<Check className="end"/>}</button>)}
-          </Menu>
-          <button className="btn primary" onClick={()=>create()}><Plus size={19} strokeWidth={2.5}/>새 노트</button>
-        </div>
-      </div>
-      {(filter!=='전체'||term) && <div className="active-filters">
-        {filter!=='전체'&&<button onClick={()=>apply('전체')}>{filter}<X/></button>}
-        {term&&<button onClick={()=>search('')}>“{term}”<X/></button>} {visible.length}개
-      </div>}
-      {tab===1?<Year board={b} notes={visible} edit={edit} create={create}/>:<>
-      <div className="board" style={{zoom:zoom/100}}>
-        {columns.map((c,i)=>{
-          const stack=visible.filter(n=>n.column===c.id)
-          return <section className={'column '+c.color} key={c.id}
-            onDragOver={e=>{if(e.dataTransfer.types.includes('text/mas')){e.preventDefault();e.currentTarget.classList.add('over')}}}
-            onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))e.currentTarget.classList.remove('over')}}
-            onDrop={e=>move(e,c)}>
-            <div className="col-head">
-              <Art name={c.icon}/><h2>{c.title}</h2><span className="count">{stack.length}</span>
-              {tab===0 && <button className="icon" aria-label={c.title+' 노트 추가'} onClick={()=>create(c.id)}><Plus size={20}/></button>}
-              <Menu label={c.title+' 설정'} trigger={<Ellipsis size={20}/>}>
-                <button onClick={()=>editCol(c)}><Pencil/>카테고리 편집</button>
-                <button onClick={()=>editCol()}><Plus/>카테고리 추가</button>
-                <button disabled={!i} onClick={()=>shiftCol(i,-1)}><ArrowLeft/>왼쪽으로 이동</button>
-                <button disabled={i===columns.length-1} onClick={()=>shiftCol(i,1)}><ArrowRight/>오른쪽으로 이동</button>
-                <button className="danger-text" disabled={columns.length===1} onClick={()=>confirm('카테고리를 삭제할까요?',c.title+'의 노트 '+notes.filter(n=>n.column===c.id).length+'개도 함께 삭제됩니다.',()=>save({columns:columns.filter(x=>x!==c),notes:notes.filter(n=>n.column!==c.id)}))}><Trash2/>삭제</button>
+      </header>
+      <main className="wrap">
+        <div className="hero">
+          <div className="board-info">
+            <div className="inline title-group">
+              <Menu
+                label="보드 선택"
+                className="board-title"
+                trigger={
+                  <>
+                    <h1>{b.title}</h1>
+                    <ChevronDown strokeWidth={2.4} size={23} />
+                  </>
+                }
+              >
+                <div className="sub">나의 스페이스</div>
+                {boards.map((x) => (
+                  <button key={x.id} onClick={() => activate(x.id)}>
+                    <Layers />
+                    {x.title}
+                    {x.id === b.id && <Check className="end" />}
+                  </button>
+                ))}
+                <hr />
+                <button onClick={() => show('board-new')}>
+                  <FilePlus2 />새 보드
+                </button>
+                <button onClick={() => show('board-edit')}>
+                  <Pencil />
+                  보드 이름 변경
+                </button>
+                <button onClick={() => editCol()}>
+                  <Plus />
+                  카테고리 추가
+                </button>
+                {boards.length > 1 && (
+                  <button
+                    className="danger-text"
+                    onClick={() =>
+                      confirm(
+                        '보드를 삭제할까요?',
+                        b.title + ' 보드의 모든 노트가 삭제됩니다.',
+                        () => {
+                          const left = boards.filter((x) => x.id !== b.id)
+                          update(left)
+                          activate(left[0].id)
+                        },
+                      )
+                    }
+                  >
+                    <Trash2 />
+                    보드 삭제
+                  </button>
+                )}
               </Menu>
+              {notes.some((n) => n.sample) && (
+                <button className="sample" title="예시 노트 관리" onClick={() => show('help')}>
+                  예시 포함
+                </button>
+              )}
             </div>
-            <div className="stack">
-              {stack.map(n=><Card n={n} key={n.id} actions={actions}/>)}
-              {tab===0?<button className="add-note" onClick={()=>create(c.id)}><Plus size={17}/>노트 추가</button>:!stack.length&&<p className="empty">완료한 노트가 없어요.</p>}
+            <div
+              className="summary"
+              title={
+                '노트별 진도의 평균 · ' +
+                notes.filter((n) => n.done).length +
+                '/' +
+                total +
+                '개 완료'
+              }
+            >
+              전체 진도 <Meter value={progress} />
+              <strong>{progress}%</strong>
             </div>
-          </section>
-        })}
-        {columns.length<4 && tab===0 && <button className="add-note col-add" onClick={()=>editCol()}><Plus size={17}/>카테고리 추가</button>}
-      </div>
-      <div className="zoom">
-        <button aria-label="축소" disabled={zoom<=60} onClick={()=>scale(zoom-10)}><Minus/></button>
-        <button title="원래 크기" onClick={()=>scale(100)}>{zoom}%</button>
-        <button aria-label="확대" disabled={zoom>=140} onClick={()=>scale(zoom+10)}><Plus/></button>
-        <i/><button aria-label="화면에 맞추기" onClick={()=>scale(Math.min(100,Math.max(60,Math.floor(innerWidth*.89/(columns.length*280)*10)*10)))}><Maximize/></button>
-      </div></>}
-
-    </main>
-    {panel==='note'&&draft&&<Editor note={draft} board={b} save={n=>{change(n);close()}} close={close} remove={()=>remove(draft)}/>}
-    {panel==='confirm'&&question&&<Confirm {...question} close={close}/>}
-    {panel==='column'&&column&&<NameForm title={column.title?'카테고리 편집':'카테고리 추가'} value={column} close={close} save={(_,c)=>{
-      save({columns:columns.includes(column)?columns.map(v=>v===column?c!:v):[...columns,c!]});close()
-    }}/>}
-    {(panel==='board-new'||panel==='board-edit')&&<NameForm title={panel==='board-new'?'새 보드':'보드 이름 변경'} value={panel==='board-new'?'':b.title} close={close} save={title=>{
-      if(panel==='board-new'){const next=emptyBoard(title);update([...boards,next]);activate(next.id)}
-      else {save({title});close()}
-    }}/>}
-    {panel==='dot'&&<DotPanel project={project} close={close}/>}
-    {panel==='search'&&<Modal title="노트 검색" close={()=>{search('');close()}}>
-      <form onSubmit={e=>{e.preventDefault();close()}}>
-        <input data-focus value={term} onChange={e=>search(e.target.value)} placeholder="제목, 메모, 체크리스트 검색"/>
-        <div className="results">{notes.filter(matches).map(n=><button type="button" key={n.id} onClick={()=>{search('');edit(n)}}><Search size={15}/>{n.title}<small>{n.done?'완료':range(n)}</small></button>)}
-        {!notes.some(matches)&&<p>일치하는 노트가 없습니다.</p>}</div>
-        <button className="btn primary">현재 화면에서 검색</button>
-      </form></Modal>}
-    {panel==='alerts'&&<Alerts board={b} day={day} notifications={notifications} edit={edit} close={close} setup={()=>show('dot')}/>} 
-    {panel==='help'&&<Modal title="MaS 사용 안내" close={close}>
-      <p>제목 옆 ∨로 새 보드와 카테고리를 만드세요. 노트를 끌면 위치가 바뀌고, 클릭하면 내용과 카테고리를 편집할 수 있습니다.</p>
-      <p>체크리스트와 수량으로 진도를 기록하세요. 노트 오른쪽 아래의 동그라미를 누르면 완료함으로 이동합니다. 전체 진도는 완료 노트를 100%로 계산한 평균입니다.</p>
-      <p>연간 일정에는 날짜를 입력한 노트만 표시됩니다. 알림을 켠 노트는 종 아이콘과 Dot 요약에서 확인할 수 있습니다.</p>
-      <p className="notice">처음 제공되는 예시 날짜는 사용법 안내용입니다. 실제 공고를 확인한 뒤 수정하세요. 예시의 내용을 편집하거나 진도를 바꾸면 내 노트가 됩니다.</p>
-      {notes.some(n=>n.sample)&&<footer><button className="btn" onClick={clearing}>예시 노트 지우기</button></footer>}</Modal>}
-    {message && <div role="status" className="toast">{message}</div>}
-    {['conflict','error'].includes(status)&&<div className="save-error" role="alert">{status==='conflict'?'다른 창에서 변경됐습니다. 현재 내용을 백업하고 새로고침하세요.':'저장하지 못했습니다.'}<Download data={boards}>백업</Download>
-      <button onClick={()=>status==='conflict'?location.reload():retry()}><RotateCw size={15}/>{status==='conflict'?'새로고침':'다시 시도'}</button></div>}
-  </>
+          </div>
+          <img className="orbit" src="./orbit.svg" alt="" />
+          <div className="tools">
+            <Menu
+              label="필터"
+              className={'btn filter' + (filter === '전체' ? '' : ' filtered')}
+              trigger={
+                <>
+                  <ListFilter size={18} />
+                  필터
+                </>
+              }
+            >
+              {filters.map((f, i) => (
+                <button key={f} onClick={() => apply(f)}>
+                  {i === 4 && <Settings2 />}
+                  {f}
+                  {filter === f && <Check className="end" />}
+                </button>
+              ))}
+            </Menu>
+            <button className="btn primary" onClick={() => create()}>
+              <Plus size={19} strokeWidth={2.5} />새 노트
+            </button>
+          </div>
+        </div>
+        {(filter !== '전체' || term) && (
+          <div className="active-filters">
+            {filter !== '전체' && (
+              <button onClick={() => apply('전체')}>
+                {filter}
+                <X />
+              </button>
+            )}
+            {term && (
+              <button onClick={() => search('')}>
+                “{term}”<X />
+              </button>
+            )}{' '}
+            {visible.length}개
+          </div>
+        )}
+        {tab === 1 ? (
+          <Year board={b} notes={visible} edit={edit} create={create} />
+        ) : (
+          <>
+            <div className="board" style={{ zoom: zoom / 100 }}>
+              {columns.map((c, i) => {
+                const stack = visible.filter((n) => n.column === c.id)
+                return (
+                  <section
+                    className={'column ' + c.color}
+                    key={c.id}
+                    onDragOver={(e) => {
+                      if (e.dataTransfer.types.includes('text/mas')) {
+                        e.preventDefault()
+                        e.currentTarget.classList.add('over')
+                      }
+                    }}
+                    onDragLeave={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node))
+                        e.currentTarget.classList.remove('over')
+                    }}
+                    onDrop={(e) => move(e, c)}
+                  >
+                    <div className="col-head">
+                      <Art name={c.icon} />
+                      <h2>{c.title}</h2>
+                      <span className="count">{stack.length}</span>
+                      {tab === 0 && (
+                        <button
+                          className="icon"
+                          aria-label={c.title + ' 노트 추가'}
+                          onClick={() => create(c.id)}
+                        >
+                          <Plus size={20} />
+                        </button>
+                      )}
+                      <Menu label={c.title + ' 설정'} trigger={<Ellipsis size={20} />}>
+                        <button onClick={() => editCol(c)}>
+                          <Pencil />
+                          카테고리 편집
+                        </button>
+                        <button onClick={() => editCol()}>
+                          <Plus />
+                          카테고리 추가
+                        </button>
+                        <button disabled={!i} onClick={() => shiftCol(i, -1)}>
+                          <ArrowLeft />
+                          왼쪽으로 이동
+                        </button>
+                        <button disabled={i === columns.length - 1} onClick={() => shiftCol(i, 1)}>
+                          <ArrowRight />
+                          오른쪽으로 이동
+                        </button>
+                        <button
+                          className="danger-text"
+                          disabled={columns.length === 1}
+                          onClick={() =>
+                            confirm(
+                              '카테고리를 삭제할까요?',
+                              c.title +
+                                '의 노트 ' +
+                                notes.filter((n) => n.column === c.id).length +
+                                '개도 함께 삭제됩니다.',
+                              () =>
+                                save({
+                                  columns: columns.filter((x) => x !== c),
+                                  notes: notes.filter((n) => n.column !== c.id),
+                                }),
+                            )
+                          }
+                        >
+                          <Trash2 />
+                          삭제
+                        </button>
+                      </Menu>
+                    </div>
+                    <div className="stack">
+                      {stack.map((n) => (
+                        <Card n={n} key={n.id} actions={actions} />
+                      ))}
+                      {tab === 0 ? (
+                        <button className="add-note" onClick={() => create(c.id)}>
+                          <Plus size={17} />
+                          노트 추가
+                        </button>
+                      ) : (
+                        !stack.length && <p className="empty">완료한 노트가 없어요.</p>
+                      )}
+                    </div>
+                  </section>
+                )
+              })}
+              {columns.length < 4 && tab === 0 && (
+                <button className="add-note col-add" onClick={() => editCol()}>
+                  <Plus size={17} />
+                  카테고리 추가
+                </button>
+              )}
+            </div>
+            <div className="zoom">
+              <button aria-label="축소" disabled={zoom <= 60} onClick={() => scale(zoom - 10)}>
+                <Minus />
+              </button>
+              <button title="원래 크기" onClick={() => scale(100)}>
+                {zoom}%
+              </button>
+              <button aria-label="확대" disabled={zoom >= 140} onClick={() => scale(zoom + 10)}>
+                <Plus />
+              </button>
+              <i />
+              <button
+                aria-label="화면에 맞추기"
+                onClick={() =>
+                  scale(
+                    Math.min(
+                      100,
+                      Math.max(
+                        60,
+                        Math.floor(((innerWidth * 0.89) / (columns.length * 280)) * 10) * 10,
+                      ),
+                    ),
+                  )
+                }
+              >
+                <Maximize />
+              </button>
+            </div>
+          </>
+        )}
+      </main>
+      {panel === 'note' && draft && (
+        <Editor
+          note={draft}
+          board={b}
+          save={(n) => {
+            change(n)
+            close()
+          }}
+          close={close}
+          remove={() => remove(draft)}
+        />
+      )}
+      {panel === 'confirm' && question && <Confirm {...question} close={close} />}
+      {panel === 'column' && column && (
+        <NameForm
+          title={column.title ? '카테고리 편집' : '카테고리 추가'}
+          value={column}
+          close={close}
+          save={(_, c) => {
+            save({
+              columns: columns.includes(column)
+                ? columns.map((v) => (v === column ? c! : v))
+                : [...columns, c!],
+            })
+            if (!columns.includes(column))
+              requestAnimationFrame(() =>
+                document
+                  .querySelector('.column:last-of-type')
+                  ?.scrollIntoView({ block: 'nearest', inline: 'end' }),
+              )
+            close()
+          }}
+        />
+      )}
+      {(panel === 'board-new' || panel === 'board-edit') && (
+        <NameForm
+          title={panel === 'board-new' ? '새 보드' : '보드 이름 변경'}
+          value={panel === 'board-new' ? '' : b.title}
+          close={close}
+          save={(title) => {
+            if (panel === 'board-new') {
+              const next = emptyBoard(title)
+              update([...boards, next])
+              activate(next.id)
+            } else {
+              save({ title })
+              close()
+            }
+          }}
+        />
+      )}
+      {panel === 'dot' && <DotPanel project={project} close={close} />}
+      {panel === 'search' && (
+        <Modal
+          title="노트 검색"
+          close={() => {
+            search('')
+            close()
+          }}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              close()
+            }}
+          >
+            <input
+              data-focus
+              value={term}
+              onChange={(e) => search(e.target.value)}
+              placeholder="제목, 메모, 체크리스트 검색"
+            />
+            <div className="results">
+              {notes.filter(matches).map((n) => (
+                <button
+                  type="button"
+                  key={n.id}
+                  onClick={() => {
+                    search('')
+                    edit(n)
+                  }}
+                >
+                  <Search size={15} />
+                  {n.title}
+                  <small>{n.done ? '완료' : range(n)}</small>
+                </button>
+              ))}
+              {!notes.some(matches) && <p>일치하는 노트가 없습니다.</p>}
+            </div>
+            <button className="btn primary">현재 화면에서 검색</button>
+          </form>
+        </Modal>
+      )}
+      {panel === 'alerts' && (
+        <Alerts
+          board={b}
+          day={day}
+          notifications={notifications}
+          edit={edit}
+          close={close}
+          setup={() => show('dot')}
+        />
+      )}
+      {panel === 'help' && (
+        <Modal title="MaS 사용 안내" close={close}>
+          <p>
+            제목 옆 ∨로 새 보드와 카테고리를 만드세요. 노트를 끌면 위치가 바뀌고, 클릭하면 내용과
+            카테고리를 편집할 수 있습니다.
+          </p>
+          <p>
+            체크리스트와 수량으로 진도를 기록하세요. 노트 오른쪽 아래의 동그라미를 누르면 완료함으로
+            이동합니다. 전체 진도는 완료 노트를 100%로 계산한 평균입니다.
+          </p>
+          <p>
+            연간 일정에는 날짜를 입력한 노트만 표시됩니다. 알림을 켠 노트는 종 아이콘과 Dot 요약에서
+            확인할 수 있습니다.
+          </p>
+          <p className="notice">
+            처음 제공되는 예시 날짜는 사용법 안내용입니다. 실제 공고를 확인한 뒤 수정하세요. 예시의
+            내용을 편집하거나 진도를 바꾸면 내 노트가 됩니다.
+          </p>
+          {notes.some((n) => n.sample) && (
+            <footer>
+              <button className="btn" onClick={clearing}>
+                예시 노트 지우기
+              </button>
+            </footer>
+          )}
+        </Modal>
+      )}
+      {message && (
+        <div role="status" className="toast">
+          {message}
+        </div>
+      )}
+      {['conflict', 'error'].includes(status) && (
+        <div className="save-error" role="alert">
+          {status === 'conflict'
+            ? '다른 창에서 변경됐습니다. 현재 내용을 백업하고 새로고침하세요.'
+            : '저장하지 못했습니다.'}
+          <Download data={boards}>백업</Download>
+          <button onClick={() => (status === 'conflict' ? location.reload() : retry())}>
+            <RotateCw size={15} />
+            {status === 'conflict' ? '새로고침' : '다시 시도'}
+          </button>
+        </div>
+      )}
+    </>
+  )
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(<App />)
