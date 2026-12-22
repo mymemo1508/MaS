@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'
 import { mkdirSync } from 'node:fs'
 import { once } from 'node:events'
-process.env.MAS_DATA_DIR='test-output/preview'
+process.env.MAS_DATA_DIR='test-output/preview-'+Date.now()
 const {makeServer}=await import('../server.mjs')
 mkdirSync('test-output',{recursive:true})
 const server=makeServer().listen(0,'127.0.0.1')

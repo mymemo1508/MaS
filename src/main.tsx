@@ -13,6 +13,7 @@ import { Card, type Actions } from './Card'
 import { Year } from './Year'
 import { Art, Dot } from './Art'
 import DotPanel from './DotPanel'
+import { Alerts, useNotifications } from './Alerts'
 import { useBoards } from './store'
 import './style.css'
 
@@ -33,6 +34,7 @@ function App(){
   const [message,toast]=useState('')
   const [zoom,scale]=useState(100)
   const [day,today]=useState(iso)
+  const notifications=useNotifications(boards,day,status==='saved')
   const file=useRef<HTMLInputElement>(null)
   useEffect(()=>{const t=setInterval(()=>today(iso()),30000);return ()=>clearInterval(t)},[])
   useEffect(()=>{const t=setTimeout(()=>toast(''),2600);return ()=>clearTimeout(t)},[message])
@@ -134,6 +136,7 @@ function App(){
     <main className="wrap">
       <div className="hero">
         <div className="board-info">
+          <div className="inline title-group">
           <Menu label="보드 선택" className="board-title" trigger={<><h1>{b.title}</h1><ChevronDown strokeWidth={2.4} size={23}/></>}>
             <div className="sub">나의 스페이스</div>
             {boards.map(x=><button key={x.id} onClick={()=>activate(x.id)}><Layers/>{x.title}{x.id===b.id&&<Check className="end"/>}</button>)}
@@ -144,6 +147,8 @@ function App(){
               const left=boards.filter(x=>x.id!==b.id);update(left);activate(left[0].id)
             })}><Trash2/>보드 삭제</button>}
           </Menu>
+          {notes.some(n=>n.sample)&&<button className="sample" title="예시 노트 관리" onClick={()=>show('help')}>예시 포함</button>}
+          </div>
           <div className="summary" title={'노트별 진도의 평균 · '+notes.filter(n=>n.done).length+'/'+total+'개 완료'}>전체 진도 <Meter value={progress}/><strong>{progress}%</strong></div>
         </div>
         <img className="orbit" src="./orbit.svg" alt=""/>
@@ -191,7 +196,7 @@ function App(){
         <button aria-label="확대" disabled={zoom>=140} onClick={()=>scale(zoom+10)}><Plus/></button>
         <i/><button aria-label="화면에 맞추기" onClick={()=>scale(Math.min(100,Math.max(60,Math.floor(innerWidth*.89/(columns.length*280)*10)*10)))}><Maximize/></button>
       </div></>}
-      {notes.some(n=>n.sample)&&<button className="sample" title="예시 노트 관리" onClick={()=>show('help')}><CircleHelp size={15}/>예시 일정 포함</button>}
+
     </main>
     {panel==='note'&&draft&&<Editor note={draft} board={b} save={n=>{change(n);close()}} close={close} remove={()=>remove(draft)}/>}
     {panel==='confirm'&&question&&<Confirm {...question} close={close}/>}
@@ -210,12 +215,7 @@ function App(){
         {!notes.some(matches)&&<p>일치하는 노트가 없습니다.</p>}</div>
         <button className="btn primary">현재 화면에서 검색</button>
       </form></Modal>}
-    {panel==='alerts'&&<Modal title="알림" close={close}>
-      <p className="hint">{b.title} · 7일 안에 시작하거나 마감하는 일정, 진행 중인 접수와 한 주 이상 갱신하지 않은 학습을 표시합니다.</p>
-      {notes.filter(n=>brief([{...b,notes:[n]}],day).length).sort((a,b)=>(a.due||'z').localeCompare(b.due||'z')).map(n=><button className="alert" onClick={()=>edit(n)} key={n.id}>
-        <Bell size={17}/><div><strong>{n.title}</strong><small>{brief([{...b,notes:[n]}],day)[0].reasons.join(' · ')} {range(n)}</small></div></button>)}
-      {!alerts.length&&<div className="empty">확인할 알림이 없어요.<br/>예시 노트는 알림에서 제외됩니다.</div>}
-      <footer><button className="btn primary" onClick={()=>show('dot')}><Dot/>Dot 연동 설정</button></footer></Modal>}
+    {panel==='alerts'&&<Alerts board={b} day={day} notifications={notifications} edit={edit} close={close} setup={()=>show('dot')}/>} 
     {panel==='help'&&<Modal title="MaS 사용 안내" close={close}>
       <p>제목 옆 ∨로 새 보드와 카테고리를 만드세요. 노트를 끌면 위치가 바뀌고, 클릭하면 내용과 카테고리를 편집할 수 있습니다.</p>
       <p>체크리스트와 수량으로 진도를 기록하세요. 노트 오른쪽 아래의 동그라미를 누르면 완료함으로 이동합니다. 전체 진도는 완료 노트를 100%로 계산한 평균입니다.</p>

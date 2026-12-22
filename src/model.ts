@@ -47,10 +47,10 @@ export function initial():Board {
     note(3,'매일 알고리즘 2문제',{kind:'학습',steps:steps(['백준 실버 1문제','프로그래머스 Lv.2 1문제'],1),due:at(0)}),
     note(3,'알고리즘 유형별 공부',{kind:'학습',steps:steps(['정렬 · 이분 탐색','DFS / BFS','동적 계획법 (DP)'],1),due:at(16)}),
     note(3,'코딩테스트 응시',{kind:'시험',body:'온라인 테스트 환경 점검',due:at(24)}),
-    note(0,'큐넷 회원가입',{done:true,due:at(-3)}),
-    note(1,'학습자 등록',{done:true,due:at(-4)}),
-    note(2,'NCS 교재 선정',{done:true,due:at(-2)}),
-    note(3,'코딩테스트 언어 선택',{done:true,due:at(-1)})
+    note(0,'큐넷 회원가입',{done:true,due:at(-124)}),
+    note(1,'학습자 등록',{done:true,due:at(-278)}),
+    note(2,'NCS 교재 선정',{done:true,due:at(-57)}),
+    note(3,'코딩테스트 언어 선택',{done:true,due:at(-197)})
   ]}
 }
 export function moveItem(board:Board, id:string, column:string, before?:string) {

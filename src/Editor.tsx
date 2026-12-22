@@ -34,7 +34,7 @@ export function Editor({note,board,save,close,remove}:{note:Note,board:Board,sav
       {invalid && <small className="danger-text">마감일이 시작일보다 앞섭니다.</small>}
       <div className="line"><b>진도 관리</b><div className="segment">{['없음','체크리스트','수량'].map(t=><button type="button" key={t} aria-pressed={t===mode} onClick={()=>{select(t); if(t==='체크리스트'&&!n.steps.length)addStep();if(t==='수량'&&!n.total)patch({total:10})}}>{t}</button>)}</div></div>
       {mode==='수량' && <div className="fields">
-        <label>완료 수량<input type="number" min={0} max={n.total} required value={n.current||''} placeholder="0" onChange={e=>patch({current:+e.target.value})} onBlur={e=>{if(!e.target.value)e.target.value='0'}}/></label>
+        <label>완료 수량<input type="number" min={0} max={n.total} value={n.current||''} placeholder="0" onChange={e=>patch({current:+e.target.value})}/></label>
         <label>목표 수량<input type="number" min={1} max={99999} required value={n.total||''} onChange={e=>patch({total:+e.target.value})}/></label>
         <label>단위<input maxLength={12} value={n.unit} onChange={e=>patch({unit:e.target.value})}/></label>
       </div>}
