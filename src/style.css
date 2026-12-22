@@ -1327,7 +1327,7 @@ th .inline span {
 }
 @media (max-width: 1110px) {
   .board {
-    grid-auto-columns: minmax(252px, calc((100% - 2 * var(--gap)) / 3));
+    grid-auto-columns: calc((100% - 2 * var(--gap)) / 3.12);
   }
   .hero {
     height: 135px;
@@ -1362,7 +1362,7 @@ th .inline span {
     width: 92%;
   }
   .board {
-    grid-auto-columns: minmax(265px, calc((100% - var(--gap)) / 2));
+    grid-auto-columns: calc((100% - var(--gap)) / 2.1);
   }
   .top-inner {
     height: auto;
@@ -1471,7 +1471,7 @@ th .inline span {
   }
   .hero {
     grid-template-rows: 100px 41px;
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: 1.35fr 1fr;
     height: auto;
     margin-bottom: 18px;
   }
@@ -1506,8 +1506,10 @@ th .inline span {
   }
   .board {
     grid-auto-columns: 91%;
+    margin-inline: -12px;
+    padding-inline: 12px;
     scroll-snap-type: x mandatory;
-    scroll-padding-left: 14px;
+    scroll-padding-left: 12px;
   }
   .column {
     scroll-snap-align: start;
@@ -1595,6 +1597,9 @@ th .inline span {
   }
 }
 @media (max-width: 365px) {
+  .board-title h1 {
+    font-size: 24px;
+  }
   .controls .dot span {
     display: none;
   }
