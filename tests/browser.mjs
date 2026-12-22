@@ -96,6 +96,10 @@ try {
   await save(() => click('테스트 일정 완료'))
   assert.equal(prompt().tasks.length, 0)
   await click('완료함')
+  assert.equal(
+    await loc('.board').evaluate((el) => getComputedStyle(el).animationName),
+    'reveal-panel',
+  )
   await save(() => click('테스트 일정 복원'))
   await click('연간 일정')
   assert.ok(await loc('table').getByText('테스트 일정', { exact: true }).count())

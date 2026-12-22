@@ -67,6 +67,7 @@ function App() {
   const [active, choose] = useState(() => localStorage.getItem(selectedKey))
   const [panel, show] = useState<Panel>('')
   const [tab, view] = useState(0)
+  const [direction, setDirection] = useState<'forward' | 'back'>()
   const [term, search] = useState('')
   const [filter, apply] = useState('전체')
   const [draft, write] = useState<Note>()
@@ -132,6 +133,7 @@ function App() {
     show('confirm')
   }
   const changeTab = (index: number) => {
+    if (index !== tab) setDirection(index > tab ? 'forward' : 'back')
     view(index)
     apply('전체')
     search('')
@@ -249,7 +251,7 @@ function App() {
             <img src="./mars.svg" alt="" />
             <span>MaS</span>
           </button>
-          <nav>
+          <nav data-tab={tab}>
             {[Columns3, CalendarDays, CircleCheckBig].map((Icon, i) => (
               <button
                 key={i}
@@ -352,7 +354,7 @@ function App() {
           </div>
         </div>
       </header>
-      <main className="wrap">
+      <main className="wrap" data-direction={direction}>
         <div className="hero">
           <div className="board-info">
             <div className="inline title-group">
@@ -471,7 +473,7 @@ function App() {
           <Year board={b} notes={visible} edit={edit} create={create} />
         ) : (
           <>
-            <div className="board" style={{ zoom: zoom / 100 }}>
+            <div key={tab} className="board" style={{ zoom: zoom / 100 }}>
               {columns.map((c, i) => {
                 const stack = visible.filter((n) => n.column === c.id)
                 return (

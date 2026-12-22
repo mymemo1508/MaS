@@ -54,7 +54,22 @@ try {
   await page.getByText('연간 일정', { exact: true }).click()
   const current = page.locator('nav [aria-current]')
   await current.hover()
-  assert.notEqual(await current.evaluate((el) => getComputedStyle(el).backgroundImage), 'none')
+  assert.equal(
+    await current.evaluate((el) => {
+      const indicator = getComputedStyle(el.parentElement, '::before')
+      const x = parseFloat(indicator.left) + new DOMMatrix(indicator.transform).m41
+      return (
+        indicator.backgroundImage !== 'none' &&
+        Math.abs(x - el.offsetLeft) < 1 &&
+        Math.abs(parseFloat(indicator.width) - el.offsetWidth) < 1
+      )
+    }),
+    true,
+  )
+  assert.equal(
+    await page.locator('.year').evaluate((el) => getComputedStyle(el).animationName),
+    'none',
+  )
   await page.screenshot({ path: 'test-output/year.png' })
   await page.getByText('완료함', { exact: true }).click()
   await page.screenshot({ path: 'test-output/archive.png' })
