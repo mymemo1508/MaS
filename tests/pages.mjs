@@ -40,6 +40,8 @@ try {
     return page
   }
   const page = await visit()
+  if (live || process.env.VITE_FIREBASE_CONFIG)
+    await page.getByRole('button', { name: 'Google로 로그인' }).waitFor()
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   const title = 'Pages 브라우저 저장 확인'
   await walkthrough(page)
