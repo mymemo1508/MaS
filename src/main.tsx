@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Download as Down,
   Ellipsis,
+  Image as ImageIcon,
   ListFilter,
   Maximize,
   Minus,
@@ -40,6 +41,7 @@ import { auth, login, logout } from './firebase'
 import { Account, Login, Transfer } from './Account'
 import { useCloudBoards } from './cloud'
 import { useBoardDrag } from './useBoardDrag'
+import { useWallpaper, WallpaperDialog } from './Wallpaper'
 import './style.css'
 
 type Panel =
@@ -48,6 +50,7 @@ type Panel =
   | 'alerts'
   | 'help'
   | 'transfer'
+  | 'wallpaper'
   | 'board-new'
   | 'board-edit'
   | 'note'
@@ -87,6 +90,7 @@ function Workspace({
   const [tour, setTour] = useState<'off' | 'practice' | 'finished'>('off')
   const [active, choose] = useState(() => localStorage.getItem(selectedKey))
   const [panel, show] = useState<Panel>('')
+  const [wallpaper, saveWallpaper] = useWallpaper(user?.uid)
   const [tab, view] = useState(0)
   const drag = useBoardDrag(tab)
   useLayoutEffect(() => {
@@ -266,6 +270,17 @@ function Workspace({
         }}
       />
       {panel === 'board-new' && <CreateBoard close={close} save={(next) => addBoards([next])} />}
+      {panel === 'wallpaper' && wallpaper && (
+        <WallpaperDialog
+          current={wallpaper}
+          close={close}
+          apply={async (next) => {
+            await saveWallpaper(next)
+            close()
+            toast('배경화면을 변경했습니다.')
+          }}
+        />
+      )}
       {panel === 'confirm' && question && <Confirm {...question} close={close} />}
       {message && (
         <div role="status" className="toast">
@@ -286,6 +301,7 @@ function Workspace({
           create={() => show('board-new')}
           begin={beginTutorial}
           restore={() => file.current?.click()}
+          wallpaper={() => show('wallpaper')}
           back={() => setTour('off')}
         />
         {sharedDialogs}
@@ -448,6 +464,10 @@ function Workspace({
               <button onClick={() => show('dot')}>
                 <Dot />
                 ChatGPT Dot 연동
+              </button>
+              <button onClick={() => show('wallpaper')}>
+                <ImageIcon />
+                배경화면 변경
               </button>
               <Download data={boards}>
                 <Down />

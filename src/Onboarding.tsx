@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowRight, Check, CirclePlay, FolderPlus, Plus, Upload, X } from 'lucide-react'
+import { ArrowRight, Check, CirclePlay, FolderPlus, Image, Plus, Upload, X } from 'lucide-react'
 import { iso, ratio } from '../shared.mjs'
 import { emptyBoard, newColumn, newNote, type Board, type Note } from './model'
 import { Art } from './Art'
@@ -27,6 +27,7 @@ type StartProps = {
   begin: () => void
   create: () => void
   restore: () => void
+  wallpaper: () => void
   back: () => void
 }
 export function Welcome({
@@ -36,6 +37,7 @@ export function Welcome({
   begin,
   create,
   restore,
+  wallpaper,
   back,
   account,
   synced,
@@ -76,6 +78,10 @@ export function Welcome({
             백업 가져오기
           </button>
         )}
+        <button className="welcome-import" onClick={wallpaper}>
+          <Image size={15} />
+          배경화면 변경
+        </button>
         <div className="welcome-storage">
           {synced
             ? '같은 Google 계정으로 로그인한 기기에서 내 보드를 볼 수 있어요.'

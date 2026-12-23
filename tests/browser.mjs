@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import { iso, shift } from '../shared.mjs'
 import { importFixture } from './fixture.mjs'
+import { checkWallpaper } from './wallpaper.mjs'
 import { walkthrough, createFirstBoard } from './onboarding.mjs'
 mkdirSync('test-output', { recursive: true })
 process.env.MAS_DATA_DIR = mkdtempSync('test-output/session-')
@@ -63,6 +64,8 @@ try {
   const headings = () => loc('.board .col-head h2').allTextContents()
   const original = await headings()
   const revision = readStore().revision
+  await checkWallpaper(page, { capture: true })
+  assert.equal(readStore().revision, revision)
   const from = await loc('.board .col-head h2').first().boundingBox()
   const target = await loc('.board .col-head h2').nth(1).boundingBox()
   await page.mouse.move(from.x + 10, from.y + 10)

@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { walkthrough, createFirstBoard } from './onboarding.mjs'
 import { exampleBoard } from './fixture.mjs'
+import { checkWallpaper } from './wallpaper.mjs'
 
 // Use an empty browser profile for each visitor, even when checking the public deployment.
 const live = process.argv.includes('--live')
@@ -65,6 +66,7 @@ try {
   const other = await visit()
   assert.equal(await other.getByText(title, { exact: true }).count(), 0)
   await other.setViewportSize({ width: 375, height: 812 })
+  await checkWallpaper(other, { welcome: true })
   await walkthrough(other, { stopEarly: true })
   await other.reload()
   await other.locator('.welcome').waitFor()

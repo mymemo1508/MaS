@@ -37,7 +37,24 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url('./sky.jpg?inline') center center/100% 100% no-repeat;
+  background: var(--wallpaper) center / cover no-repeat;
+}
+body[data-wallpaper='sky']::before {
+  background-position: 32% 72%;
+}
+@media (orientation: portrait) {
+  body[data-wallpaper='bubbles']::before {
+    background-position: 9% center;
+  }
+}
+body[data-wallpaper='custom']::before {
+  background-image: linear-gradient(#02264c80 185px, transparent 350px), var(--wallpaper);
+}
+body[data-wallpaper='custom'] {
+  --panel: linear-gradient(145deg, #f2faffde, #dff3ffb8, #f3fbffbe);
+}
+body[data-wallpaper='custom'] .col-add {
+  background: #f5fbffbf;
 }
 button,
 input,
@@ -1550,11 +1567,6 @@ th .inline span {
   }
   .year-head span {
     display: none;
-  }
-
-  body::before {
-    background-size: auto 100%;
-    background-position: 32% center;
   }
 }
 @media (max-width: 640px) {
