@@ -14,5 +14,15 @@ export default defineConfig({
     },
   ],
   server: { fs: { deny: ['**/.data/**', '**/.env*', '**/*.{crt,pem}', '**/.git/**'] } },
-  build: { reportCompressedSize: false },
+  build: {
+    reportCompressedSize: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/@firebase/firestore/')) return 'firestore'
+          if (id.includes('/node_modules/@firebase/')) return 'firebase'
+        },
+      },
+    },
+  },
 })

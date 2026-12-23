@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, Check, CirclePlay, FolderPlus, Plus, Upload, X } from 'lucide-react'
 import { iso, ratio } from '../shared.mjs'
 import { emptyBoard, newColumn, newNote, type Board, type Note } from './model'
@@ -19,6 +19,8 @@ function Brand() {
 }
 
 type StartProps = {
+  account: ReactNode
+  synced: boolean
   local: boolean
   finished: boolean
   existing: boolean
@@ -27,7 +29,17 @@ type StartProps = {
   restore: () => void
   back: () => void
 }
-export function Welcome({ local, finished, existing, begin, create, restore, back }: StartProps) {
+export function Welcome({
+  local,
+  finished,
+  existing,
+  begin,
+  create,
+  restore,
+  back,
+  account,
+  synced,
+}: StartProps) {
   return (
     <main className="welcome">
       <section className="welcome-panel">
@@ -65,9 +77,15 @@ export function Welcome({ local, finished, existing, begin, create, restore, bac
           </button>
         )}
         <div className="welcome-storage">
-          {local
-            ? '이 PC에 저장됩니다.'
-            : '이 브라우저에만 저장됩니다. 시크릿 창을 모두 닫으면 기록이 사라져요.'}
+          {synced
+            ? '같은 Google 계정으로 로그인한 기기에서 내 보드를 볼 수 있어요.'
+            : local
+              ? '이 PC에 저장됩니다.'
+              : '이 브라우저에만 저장됩니다. 시크릿 창을 모두 닫으면 기록이 사라져요.'}
+          {!synced && account && (
+            <span className="guest-sync">로그인하면 PC와 모바일에서 함께 쓸 수 있어요.</span>
+          )}
+          {account}
         </div>
       </section>
     </main>

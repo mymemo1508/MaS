@@ -5,13 +5,13 @@ import { Dot } from './Art'
 import { range, type Board, type Note } from './model'
 import { brief } from '../shared.mjs'
 
-const optIn = 'mas-desktop-alerts'
-const last = 'mas-last-alert'
 const available = () => typeof Notification !== 'undefined' && window.isSecureContext
-const enabled = () =>
-  available() && Notification.permission === 'granted' && localStorage.getItem(optIn) === 'on'
-
-export function useNotifications(boards: Board[], day: string, saved: boolean) {
+export function useNotifications(boards: Board[], day: string, saved: boolean, uid?: string) {
+  const suffix = uid ? '-' + uid : ''
+  const optIn = 'mas-desktop-alerts' + suffix
+  const last = 'mas-last-alert' + suffix
+  const enabled = () =>
+    available() && Notification.permission === 'granted' && localStorage.getItem(optIn) === 'on'
   const [active, set] = useState(enabled)
   const [notice, report] = useState('')
   async function toggle() {

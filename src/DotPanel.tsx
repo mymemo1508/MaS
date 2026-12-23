@@ -2,7 +2,15 @@ import { useState } from 'react'
 import { Check, Copy, ExternalLink } from 'lucide-react'
 import { Modal } from './ui'
 import { Dot } from './Art'
-export default function DotPanel({ project, close }: { project: string; close: () => void }) {
+export default function DotPanel({
+  project,
+  close,
+  cloud,
+}: {
+  project: string
+  close: () => void
+  cloud: boolean
+}) {
   const [time, setTime] = useState('09:00')
   const [days, setDays] = useState(7)
   const [copied, set] = useState(false)
@@ -11,7 +19,11 @@ export default function DotPanel({ project, close }: { project: string; close: (
     <Modal wide title="ChatGPT Dot 연동" close={close}>
       <div className="dot-banner">
         <Dot />{' '}
-        {project ? '이 컴퓨터의 MaS 일정을 Dot이 읽을 수 있어요.' : '브라우저 저장 모드입니다.'}
+        {cloud
+          ? 'Google 계정에 저장된 보드입니다.'
+          : project
+            ? '이 컴퓨터의 MaS 일정을 Dot이 읽을 수 있어요.'
+            : '브라우저 저장 모드입니다.'}
       </div>
       {project ? (
         <>
@@ -65,6 +77,11 @@ export default function DotPanel({ project, close }: { project: string; close: (
             시작되지는 않습니다.
           </p>
         </>
+      ) : cloud ? (
+        <p>
+          Dot은 PC의 로컬 파일을 읽어요. 계정 보드는 자동으로 전달되지 않습니다. 백업을 내려받아
+          로그아웃한 로컬 앱에서 가져오면 그 시점의 일정을 확인할 수 있어요.
+        </p>
       ) : (
         <p>
           Dot이 최신 데이터에 접근하려면 PC에서 MaS를 로컬 서버로 실행해야 합니다. 계정 메뉴에서

@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Bell,
   Check,
@@ -35,6 +35,10 @@ import { Art, Dot } from './Art'
 import DotPanel from './DotPanel'
 import { Alerts, useNotifications } from './Alerts'
 import { useBoards } from './store'
+import { onAuthStateChanged, type User } from 'firebase/auth'
+import { auth, login, logout } from './firebase'
+import { Account, Login, Transfer } from './Account'
+import { useCloudBoards } from './cloud'
 import { useBoardDrag } from './useBoardDrag'
 import './style.css'
 
@@ -43,6 +47,7 @@ type Panel =
   | 'dot'
   | 'alerts'
   | 'help'
+  | 'transfer'
   | 'board-new'
   | 'board-edit'
   | 'note'
@@ -50,14 +55,46 @@ type Panel =
   | 'confirm'
   | ''
 const filters = ['전체', '7일 이내 마감', '기한 지남', '알림 켜짐', ...kinds]
-const selectedKey = 'mas-active'
 function App() {
-  const { boards, update, project, status, retry } = useBoards()
+  const [user, identify] = useState<User | null | undefined>(auth ? undefined : null)
+  useEffect(() => {
+    if (auth) return onAuthStateChanged(auth, identify, () => identify(null))
+  }, [])
+  if (user === undefined) return <div className="loading">MaS를 여는 중…</div>
+  return user ? <SignedIn key={user.uid} user={user} /> : <Guest />
+}
+function Guest() {
+  const store = useBoards()
+  return <Workspace store={store} />
+}
+function SignedIn({ user }: { user: User }) {
+  const guest = useBoards()
+  const cloud = useCloudBoards(user.uid)
+  return <Workspace store={cloud} guest={guest} user={user} />
+}
+type GuestStore = ReturnType<typeof useBoards>
+function Workspace({
+  store,
+  guest,
+  user,
+}: {
+  store: GuestStore | ReturnType<typeof useCloudBoards>
+  guest?: GuestStore
+  user?: User
+}) {
+  const { boards, update, project, status, retry } = store
+  const selectedKey = user ? 'mas-active-' + user.uid : 'mas-active'
   const [tour, setTour] = useState<'off' | 'practice' | 'finished'>('off')
   const [active, choose] = useState(() => localStorage.getItem(selectedKey))
   const [panel, show] = useState<Panel>('')
   const [tab, view] = useState(0)
   const drag = useBoardDrag(tab)
+  useLayoutEffect(() => {
+    if ('pause' in store)
+      store.pause(
+        !!drag.preview || ['note', 'board-new', 'board-edit', 'column', 'confirm'].includes(panel),
+      )
+  }, [store, panel, drag.preview])
   const [direction, setDirection] = useState<'forward' | 'back'>()
   const [term, search] = useState('')
   const [filter, apply] = useState('전체')
@@ -70,9 +107,45 @@ function App() {
     label?: string
   }>()
   const [message, toast] = useState('')
+  const [connecting, setConnecting] = useState(false)
+  const offered = useRef(false)
+  useEffect(() => {
+    if (!user || !guest || offered.current || status !== 'saved' || guest.status !== 'saved') return
+    offered.current = true
+    if (guest.boards.some((b) => !boards.some((other) => other.id === b.id))) show('transfer')
+  }, [guest, user, status, boards])
+  async function authenticate() {
+    if (connecting) return
+    setConnecting(true)
+    try {
+      if (user) await logout()
+      else await login()
+    } catch (error) {
+      const code = (error as { code?: string }).code
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request')
+        toast(
+          code === 'auth/popup-blocked'
+            ? '브라우저에서 팝업을 허용한 뒤 다시 시도하세요.'
+            : 'Google 계정 연결을 확인하고 다시 시도하세요.',
+        )
+    } finally {
+      setConnecting(false)
+    }
+  }
+  const account = user ? (
+    <Account
+      user={user}
+      leave={authenticate}
+      status={status}
+      disabled={connecting || status === 'saving'}
+      migrate={guest?.boards.length && status === 'saved' ? () => show('transfer') : undefined}
+    />
+  ) : auth ? (
+    <Login start={authenticate} disabled={connecting || status !== 'saved'} />
+  ) : null
   const [zoom, scale] = useState(100)
   const [day, today] = useState(iso)
-  const notifications = useNotifications(boards, day, status === 'saved')
+  const notifications = useNotifications(boards, day, status === 'saved', user?.uid)
   const file = useRef<HTMLInputElement>(null)
   useEffect(() => {
     const t = setInterval(() => today(iso()), 30000)
@@ -100,15 +173,24 @@ function App() {
     window.addEventListener('keydown', hotkey)
     return () => window.removeEventListener('keydown', hotkey)
   }, [panel, tour, boards.length])
-  if (status === 'loading' || status === 'failed')
+  if (status === 'loading' || (!boards.length && ['failed', 'quota'].includes(status)))
     return (
       <div className="loading">
-        {status === 'failed' ? (
+        {status !== 'loading' ? (
           <>
-            데이터를 불러오지 못했습니다. 저장 파일과 서버를 확인해 주세요.
+            {user
+              ? status === 'quota'
+                ? '무료 사용 한도에 도달했습니다. 잠시 후 다시 시도하세요.'
+                : '계정 보드를 불러오지 못했습니다. 네트워크 연결을 확인하세요.'
+              : '데이터를 불러오지 못했습니다. 저장 파일과 서버를 확인해 주세요.'}
             <button className="btn" onClick={() => location.reload()}>
               다시 시도
             </button>
+            {user && (
+              <button className="btn" onClick={authenticate}>
+                로그아웃
+              </button>
+            )}
           </>
         ) : (
           'MaS를 여는 중…'
@@ -148,6 +230,16 @@ function App() {
   }
   const sharedDialogs = (
     <>
+      {panel === 'transfer' && guest && user && (
+        <Transfer
+          source={guest.boards}
+          existing={boards}
+          email={user.email || user.displayName || 'Google'}
+          local={!!guest.project}
+          close={close}
+          copy={(items) => addBoards(items)}
+        />
+      )}
       <input
         hidden
         ref={file}
@@ -186,6 +278,8 @@ function App() {
     return (
       <>
         <Welcome
+          account={account}
+          synced={!!user}
           local={!!project}
           finished={tour === 'finished'}
           existing={!!boards.length}
@@ -324,17 +418,33 @@ function App() {
               {alerts.length > 0 && <i />}
             </button>
             <Menu
-              trigger={<img src="./avatar.svg" alt="" />}
-              className="avatar"
+              trigger={
+                user ? (
+                  user.photoURL ? (
+                    <img src={user.photoURL} referrerPolicy="no-referrer" alt="" />
+                  ) : (
+                    <span>{(user.displayName || user.email || 'G').charAt(0)}</span>
+                  )
+                ) : (
+                  <img src="./avatar.svg" alt="" />
+                )
+              }
+              className={
+                user ? 'avatar cloud-account' + (status === 'saved' ? '' : ' busy') : 'avatar'
+              }
               label="내 공간 설정"
             >
-              <div className="sub">
-                {status === 'saved'
-                  ? project
-                    ? '이 PC에 저장됨'
-                    : '이 브라우저에 저장됨'
-                  : '저장 상태 확인 중'}
-              </div>
+              {account}
+              {!user && (
+                <div className="sub">
+                  {status === 'saved'
+                    ? project
+                      ? '이 PC에 저장됨'
+                      : '이 브라우저에 저장됨'
+                    : '저장 상태 확인 중'}
+                </div>
+              )}
+              <hr />
               <button onClick={() => show('dot')}>
                 <Dot />
                 ChatGPT Dot 연동
@@ -665,7 +775,7 @@ function App() {
           }}
         />
       )}
-      {panel === 'dot' && <DotPanel project={project} close={close} />}
+      {panel === 'dot' && <DotPanel project={project} close={close} cloud={!!user} />}
       {panel === 'search' && (
         <Modal
           title="노트 검색"
@@ -732,9 +842,11 @@ function App() {
             확인할 수 있습니다.
           </p>
           <p className="notice">
-            {project
-              ? '이 PC의 .data/boards.json에 저장됩니다.'
-              : '현재 브라우저에만 저장됩니다. 사이트 데이터를 지우면 보드도 사라집니다.'}{' '}
+            {user
+              ? '로그인한 계정으로 PC와 모바일에서 보드를 동기화합니다.'
+              : project
+                ? '이 PC의 .data/boards.json에 저장됩니다.'
+                : '현재 브라우저에만 저장됩니다. 사이트 데이터를 지우면 보드도 사라집니다.'}{' '}
             다른 환경으로 옮기려면 내 공간 설정에서 백업을 내려받으세요.
           </p>
           <button className="btn primary" onClick={beginTutorial}>
@@ -751,11 +863,19 @@ function App() {
         </Modal>
       )}
 
-      {['conflict', 'error'].includes(status) && (
+      {['conflict', 'error', 'failed', 'oversize', 'quota', 'offline'].includes(status) && (
         <div className="save-error" role="alert">
           {status === 'conflict'
-            ? '다른 창에서 변경됐습니다. 현재 내용을 백업하고 새로고침하세요.'
-            : '저장하지 못했습니다.'}
+            ? '다른 기기나 창에서 변경됐습니다. 현재 내용을 백업하고 새로고침하세요.'
+            : status === 'quota'
+              ? '무료 한도에 도달했습니다. 백업 후 나중에 다시 시도하세요.'
+              : status === 'offline'
+                ? '네트워크 연결을 기다리는 중입니다.'
+                : status === 'oversize'
+                  ? '보드 한 개의 크기가 1,000KiB를 넘습니다. 보드를 나눠 주세요.'
+                  : status === 'failed'
+                    ? '계정 보드를 새로 읽지 못했습니다.'
+                    : '저장하지 못했습니다.'}
           <Download data={boards}>백업</Download>
           <button onClick={() => (status === 'conflict' ? location.reload() : retry())}>
             <RotateCw size={15} />

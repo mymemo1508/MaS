@@ -1,0 +1,99 @@
+.welcome .google-login {
+  margin: 14px auto 0;
+  border-radius: 12px;
+  width: min(100%, 340px);
+  min-height: 42px;
+  border: 1px solid #a7c8df;
+  background: #fff;
+  box-shadow: 0 2px 4px #12457414;
+  color: #203e5d;
+  font-weight: 600;
+}
+.welcome .google-login:hover {
+  background: #f8fdff;
+}
+.account {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding-block: 6px;
+  font-size: 14px;
+}
+.account strong,
+.transfer-account {
+  overflow-wrap: anywhere;
+}
+.account > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #15668e;
+  font-size: 13px;
+}
+.popup .account :is(strong, span) {
+  padding-inline: 10px;
+}
+.welcome .account {
+  margin-top: 10px;
+  justify-items: center;
+}
+.welcome .account button {
+  color: #085886;
+  padding: 4px;
+}
+.welcome-storage .guest-sync {
+  display: block;
+  margin-top: 4px;
+}
+.welcome-panel > .welcome-storage:has(.google-login) {
+  padding-top: 11px;
+}
+.sheet .transfer-list {
+  display: grid;
+  gap: 8px;
+  max-height: 32dvh;
+  overflow-y: auto;
+}
+.sheet .transfer-list label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  padding: 12px;
+}
+.transfer-list span {
+  overflow-wrap: anywhere;
+}
+.transfer-list small {
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: auto;
+  white-space: nowrap;
+}
+.avatar.cloud-account {
+  position: relative;
+  color: #045d91;
+  font-weight: 750;
+}
+.cloud-account img {
+  border-radius: 8px;
+}
+.cloud-account::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #62bd34;
+  border: 2px solid white;
+}
+.cloud-account.busy::after {
+  background: #ffae22;
+}
+.loading .btn {
+  margin: 8px;
+}

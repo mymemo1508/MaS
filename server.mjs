@@ -86,7 +86,7 @@ export function makeServer() {
           'Content-Type': mime[extname(target)],
           'X-Content-Type-Options': 'nosniff',
           'Content-Security-Policy':
-            "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",
+            "default-src 'self'; script-src 'self' https://apis.google.com; frame-src https://mas-planner-1508.firebaseapp.com https://accounts.google.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://apis.google.com https://mas-planner-1508.firebaseapp.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googleusercontent.com; frame-ancestors 'none'; base-uri 'none'",
         })
         res.end(content)
       } catch {

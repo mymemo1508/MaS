@@ -26,8 +26,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Check Firebase client settings
+        run: test -n "$VITE_FIREBASE_CONFIG"
+        env:
+          VITE_FIREBASE_CONFIG: ${{ vars.VITE_FIREBASE_CONFIG }}
       - run: npm run build:pages
+        env:
+          VITE_FIREBASE_CONFIG: ${{ vars.VITE_FIREBASE_CONFIG }}
       - run: npm run check:pages
+        env:
+          VITE_FIREBASE_CONFIG: ${{ vars.VITE_FIREBASE_CONFIG }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist-pages
